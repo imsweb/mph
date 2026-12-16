@@ -730,21 +730,21 @@ public final class MphConstants {
 
     static {
         Map<String, String> content = new HashMap<>();
-        content.put("8551", "8551");
+        content.put("8551/3", "8551/3");
         content.put("8200", "8200");
-        content.put("8480", "8480");
-        content.put("8144", "8144");
+        content.put("8480/3", "8480/3");
+        content.put("8144/3", "8144/3");
         content.put("8333", "8333");
         content.put("8250", "8250");
         content.put("8253", "8253");
         content.put("8257/3", "8257/3");
         content.put("8265", "8265");
-        content.put("8254", "8254");
+        content.put("8254/3", "8254/3");
         content.put("8256/3", "8256/3");
         content.put("8260", "8260");
-        content.put("8230", "8230");
+        content.put("8230/3", "8230/3");
         content.put("8045", "8045");
-        content.put("8041", "8041");
+        content.put("8041/3", "8041/3");
         content.put("8249", "8249");
         content.put("9043/3", "9043/3");
         content.put("9042/3", "9042/3");
@@ -753,8 +753,8 @@ public final class MphConstants {
         content.put("9041/3", "9041/3");
         content.put("9040/3", "9040/3");
         content.put("8083", "8083");
-        content.put("8071", "8071");
-        content.put("8072", "8072");
+        content.put("8071/3", "8071/3");
+        content.put("8072/3", "8072/3");
         LUNG_2018_TABLE3_SUBTYPES = Collections.unmodifiableMap(content);
     }
 
@@ -763,21 +763,21 @@ public final class MphConstants {
     static {
         Map<String, String> content = new HashMap<>();
         content.put("8140", "8140"); //Adenocarcinoma 8140
-        content.put("8551", "8140"); //Adenocarcinoma 8140
+        content.put("8551/3", "8140"); //Adenocarcinoma 8140
         content.put("8200", "8140"); //Adenocarcinoma 8140
-        content.put("8480", "8140"); //Adenocarcinoma 8140
-        content.put("8144", "8140"); //Adenocarcinoma 8140
+        content.put("8480/3", "8140"); //Adenocarcinoma 8140
+        content.put("8144/3", "8140"); //Adenocarcinoma 8140
         content.put("8333", "8140"); //Adenocarcinoma 8140
         content.put("8250", "8140"); //Adenocarcinoma 8140
         content.put("8253/2", "8140"); //Adenocarcinoma 8140
         content.put("8253/3", "8140"); //Adenocarcinoma 8140
         content.put("8257/3", "8140"); //Adenocarcinoma 8140
         content.put("8265", "8140"); //Adenocarcinoma 8140
-        content.put("8254", "8140"); //Adenocarcinoma 8140
+        content.put("8254/3", "8140"); //Adenocarcinoma 8140
         content.put("8256/3", "8140"); //Adenocarcinoma 8140
         content.put("8260", "8140"); //Adenocarcinoma 8140
-        content.put("8230", "8140"); //Adenocarcinoma 8140
-        content.put("8560", "8560"); // Adenosquamous carcinoma 8560
+        content.put("8230/3", "8140"); //Adenocarcinoma 8140
+        content.put("8560/3", "8560/3"); // Adenosquamous carcinoma 8560/3
         content.put("8980/3", "8980/3"); // Carcinosarcoma 8980/3
         content.put("9170/3", "9170/3"); // Diffuse pulmonary lymphangiomatosis
         content.put("8562", "8562"); // Epithelial-myoepithelial carcinoma 8562
@@ -785,16 +785,16 @@ public final class MphConstants {
         content.put("8031", "8031"); // Giant cell carcinoma 8031
         content.put("8310", "8310"); //Hyalinizing clear cell carcinoma 8310
         content.put("8580/3", "8580/3"); // Intrapulmonary thymoma (arising within lung) 8580/3
-        content.put("8012", "8012"); // Large cell carcinoma 8012
+        content.put("8012/3", "8012/3"); // Large cell carcinoma 8012/3
         content.put("9174/3", "9174/3"); // Lymphoangioleiomyomatosis 9174/3
-        content.put("8013", "8013"); // Large cell neuroendocrine carcinoma 8013
+        content.put("8013/3", "8013/3"); // Large cell neuroendocrine carcinoma 8013/3
         content.put("8082", "8082"); // Lymphoepithelioma-like carcinoma 8082
         content.put("8720", "8720"); // Melanoma 8720
         content.put("8430", "8430"); // Mucoepidermoid carcinoma 8430
         content.put("8982", "8982"); // Myoepithelial carcinoma 8982
         content.put("8246", "8246"); //Neuroendocrine carcinoma (NEC) 8246
         content.put("8045", "8246"); //Neuroendocrine carcinoma (NEC) 8246
-        content.put("8041", "8246"); //Neuroendocrine carcinoma (NEC) 8246
+        content.put("8041/3", "8246"); //Neuroendocrine carcinoma (NEC) 8246
         content.put("8240", "8240"); //Neuroendocrine tumor, NOS (NET) 8240
         content.put("8249", "8240"); //Neuroendocrine tumor, NOS (NET) 8240
         content.put("8023/3", "8023/3"); // NUT carcinoma 8023/3
@@ -812,8 +812,8 @@ public final class MphConstants {
         content.put("8032", "8032"); // Spindle cell carcinoma 8032
         content.put("8070", "8070"); // Squamous carcinoma 8070
         content.put("8083", "8070"); // Squamous carcinoma 8070
-        content.put("8071", "8070"); // Squamous carcinoma 8070
-        content.put("8072", "8070"); // Squamous carcinoma 8070
+        content.put("8071/3", "8070"); // Squamous carcinoma 8070
+        content.put("8072/3", "8070"); // Squamous carcinoma 8070
         content.put("8044/3", "8044/3"); // Thoracic SMARCA4-deficient undifferentiated tumor 8044/3
         LUNG_2018_TABLE3_ROWS = Collections.unmodifiableMap(content);
     }
@@ -838,12 +838,12 @@ public final class MphConstants {
     //--------------------------------------------------------------------------------------------------------------------------------------
     // See Non-Malignant CNS 2019 AS OF date at top of this file.
 
-    public static final List<String> NON_MALIGNANT_CNS_2018_TABLE6_SUBTYPES = Collections.unmodifiableList(Arrays.asList(
+    public static final List<String> NON_MALIGNANT_CNS_2018_TABLE5_SUBTYPES = Collections.unmodifiableList(Arrays.asList(
             "9390/1", "9351/1", "9352/1", "9431/1", "9493/0", "9121/0", "9122/0", "8880/0", "8728/1", "9534/0", "9539/1", "9538/1", "9532/0", "9531/0", "9533/0", "9537/0",
             "8825/1", "9550/0", "9560/1"));
 
-    public static final Map<String, String> NON_MALIGNANT_CNS_2018_TABLE6_ROWS;
-    public static final Map<String, String> NON_MALIGNANT_CNS_2023_TABLE6_ROWS;
+    public static final Map<String, String> NON_MALIGNANT_CNS_2018_TABLE5_ROWS;
+    public static final Map<String, String> NON_MALIGNANT_CNS_2023_TABLE5_ROWS;
 
     static {
         Map<String, String> content = new HashMap<>();
@@ -902,14 +902,13 @@ public final class MphConstants {
         content.put("8900/0", "8900/0"); // Rhabdomyoma 8900/0
         content.put("9560/0", "9560/0"); // Schwannoma 9560/0
         content.put("9560/1", "9560/0"); // Schwannoma 9560/0
-        content.put("8815/1", "8815/1"); // Solitary fibrous tumor Grade 1
         content.put("8290/0", "8290/0"); // Spindle cell oncocytoma 8290/0
         content.put("9384/1", "9384/1"); // Subependymal giant cell astrocytoma 9384/1
         content.put("9383/1", "9383/1"); // Subependymoma 9383/1
         content.put("9080/1", "9080/1"); // Teratoma 9080/1
-        NON_MALIGNANT_CNS_2018_TABLE6_ROWS = Collections.unmodifiableMap(content);
+        NON_MALIGNANT_CNS_2018_TABLE5_ROWS = Collections.unmodifiableMap(content);
         content.remove("9180/0");
-        NON_MALIGNANT_CNS_2023_TABLE6_ROWS = Collections.unmodifiableMap(content);
+        NON_MALIGNANT_CNS_2023_TABLE5_ROWS = Collections.unmodifiableMap(content);
     }
 
     //--------------------------------------------------------------------------------------------------------------------------------------
@@ -1363,7 +1362,7 @@ public final class MphConstants {
 
         // Table 6 ----------------------------------------------------------------------------------------------------------------------
         thisTableRows = new HashMap<>();
-        thisTableRows.put("8550", "8550"); // Acinic cell carcinoma 8550
+        thisTableRows.put("8550/3", "8550/3"); // Acinic cell carcinoma 8550/3
         thisTableRows.put("8140", "8140"); // Adenocarcinoma 8140
         thisTableRows.put("8147", "8140"); // Adenocarcinoma 8140
         thisTableRows.put("8941", "8140"); // Adenocarcinoma 8140
@@ -1472,6 +1471,7 @@ public final class MphConstants {
         content.put("8744", "8744");
         content.put("8730", "8730");
         content.put("8722", "8722");
+        content.put("8750", "8750");
         content.put("8745", "8745");
         content.put("8771", "8771");
         content.put("8742", "8742");
@@ -1488,7 +1488,7 @@ public final class MphConstants {
         CUTANEOUS_MELANOMA_2021_TABLE2_SUBTYPES = Collections.unmodifiableMap(content);
     }
 
-    public static final List<String> CUTANEOUS_MELANOMA_2021_TABLE2_ROWS = Collections.unmodifiableList(Arrays.asList("8720", "8744", "8730", "8722", "8745", "8771", "8742", "8743", "8780", "8761", "8741",
+    public static final List<String> CUTANEOUS_MELANOMA_2021_TABLE2_ROWS = Collections.unmodifiableList(Arrays.asList("8720", "8744", "8730", "8722", "8750", "8745", "8771", "8742", "8743", "8780", "8761", "8741",
             "8723", "8770", "8721", "8772/3", "8773", "8774"));
 
 
@@ -1580,7 +1580,7 @@ public final class MphConstants {
         esophagusRows.put("8140", "8140");
         esophagusRows.put("8200", "8200");
         esophagusRows.put("8560", "8560");
-        esophagusRows.put("8936", "8936");
+        esophagusRows.put("8936/3", "8936/3");
         esophagusRows.put("8154/3", "8154/3");
         esophagusRows.put("8430", "8430");
         esophagusRows.put("8720/3", "8720/3");
@@ -1623,7 +1623,7 @@ public final class MphConstants {
 
         stomachRows.put("8210/2", "8210/2");
         stomachRows.put("8560", "8560");
-        stomachRows.put("8936", "8936");
+        stomachRows.put("8936/3", "8936/3");
         stomachRows.put("8976/3", "8976/3");
         stomachRows.put("8148/2", "8148/2");
         stomachRows.put("8244/3", "8244/3");
@@ -1663,7 +1663,7 @@ public final class MphConstants {
         intestineRows.put("8211", "8140");
 
         intestineRows.put("8210/2", "8210/2");
-        intestineRows.put("8936", "8936");
+        intestineRows.put("8936/3", "8936/3");
         intestineRows.put("8154/3", "8154/3");
 
         intestineRows.put("8246/3", "8246/3");
@@ -2172,6 +2172,8 @@ public final class MphConstants {
         boneRows.put("9192/3", "9180/3");
         boneRows.put("9193/3", "9180/3");
         boneRows.put("9184/3", "9180/3");
+        boneRows.put("9185/3", "9180/3");
+        boneRows.put("9183/3", "9180/3");
 
         boneRows.put("8800/3", "8800/3");
         boneRows.put("9367/3", "8800/3");
@@ -2189,7 +2191,7 @@ public final class MphConstants {
         //Table 22: Thymus Histologies
         Map<String, String> thymusRows = new HashMap<>();
         thymusRows.put("8144/3", "8140");
-        thymusRows.put("8260/2", "8140");
+        thymusRows.put("8260/3", "8140");
         thymusRows.put("8200/3", "8140");
         thymusRows.put("8140", "8140");
 
@@ -2619,6 +2621,8 @@ public final class MphConstants {
         boneSubtypes.put("9192/3", "9192/3");
         boneSubtypes.put("9193/3", "9193/3");
         boneSubtypes.put("9184/3", "9184/3");
+        boneSubtypes.put("9185/3", "9185/3");
+        boneSubtypes.put("9183/3", "9183/3");
         boneSubtypes.put("9367/3", "9367/3");
         boneSubtypes.put("9364/3", "9364/3");
         boneSubtypes.put("9366/3", "9366/3");
@@ -2629,7 +2633,7 @@ public final class MphConstants {
         //Table 22: Thymus Histologies
         Map<String, String> thymusSubTypes = new HashMap<>();
         thymusSubTypes.put("8144/3", "8144/3");
-        thymusSubTypes.put("8260/2", "8260/2");
+        thymusSubTypes.put("8260/3", "8260/3");
         thymusSubTypes.put("8200/3", "8200/3");
 
         thymusSubTypes.put("8045/3", "8045/3");

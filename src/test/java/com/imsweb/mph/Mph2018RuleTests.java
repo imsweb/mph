@@ -30,11 +30,11 @@ public class Mph2018RuleTests {
         String ruleStepToTest;
         int ruleCountToTest;
 
-        // Rule M4 Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes that differ at the
+        // Rule M5 Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes that differ at the
         // second (CXxx) and/or third characters (CxXx).
         // This cannot be tested. The Breast rule is only run on sites with C50_.
         /*
-        ruleStepToTest = "M4";
+        ruleStepToTest = "M5";
         ruleCountToTest = 1;
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8530");
@@ -63,9 +63,9 @@ public class Mph2018RuleTests {
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
         */
 
-        // Rule M5 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than five years after the
+        // Rule M6 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than five years after the
         // original diagnosis or last recurrence.
-        ruleStepToTest = "M5";
+        ruleStepToTest = "M6";
         ruleCountToTest = 2;
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8720");
@@ -86,10 +86,10 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M6 Abstract a single primary when there is inflammatory carcinoma in:
+        // Rule M7 Abstract a single primary when there is inflammatory carcinoma in:
         // - Multiple quadrants of same breast OR
         // - Bilateral breasts
-        ruleStepToTest = "M6";
+        ruleStepToTest = "M7";
         ruleCountToTest = 3;
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8530");
@@ -118,8 +118,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M7 Abstract multiple primaries when there is bilateral breast cancer (both right and left breast).
-        ruleStepToTest = "M7";
+        // Rule M8 Abstract multiple primaries when there is bilateral breast cancer (both right and left breast).
+        ruleStepToTest = "M8";
         ruleCountToTest = 4;
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8730");
@@ -138,9 +138,9 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleStepToTest, output.getStep());
         Assert.assertTrue(output.getReason().contains("Tumors on both sides"));
 
-        // Rule M8 Abstract a single primary when the diagnosis is Paget disease with underlying in situ or invasive carcinoma NST (duct/ductal).
+        // Rule M9 Abstract a single primary when the diagnosis is Paget disease with underlying in situ or invasive carcinoma NST (duct/ductal).
         // 8541/3, 8543/2, 8543/3 AND 8541/3, 8543/2, 8543/3
-        //        ruleStepToTest = "M8";
+        //        ruleStepToTest = "M9";
         //        ruleCountToTest = 5;
         //        i1.setPrimarySite("C500");
         //        i1.setHistologyIcdO3("8543");
@@ -160,9 +160,9 @@ public class Mph2018RuleTests {
         //        Assert.assertTrue(output.getReason().contains("Paget"));
         //        Assert.assertEquals(ruleStepToTest, output.getStep());
         //
-        //        //Rule M9 Abstract multiple primaries when the diagnosis is Paget disease with synchronous/simultaneous underlying tumor which is NOT duct.
+        //        //Rule M10 Abstract multiple primaries when the diagnosis is Paget disease with synchronous/simultaneous underlying tumor which is NOT duct.
         //        // 8541/3, 8543/2, 8543/3 AND 8541/3, 8543/2, 8543/3
-        //        ruleStepToTest = "M9";
+        //        ruleStepToTest = "M10";
         //        ruleCountToTest = 6;
         //        i1.setPrimarySite("C500");
         //        i1.setHistologyIcdO3("8543");
@@ -182,17 +182,16 @@ public class Mph2018RuleTests {
         //        Assert.assertTrue(output.getReason().contains("Paget"));
         //        Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M10 Abstract a single primary when any of the following conditions are met in the same breast:
-        // - DCIS subsequent to a diagnosis of mixed DCIS AND:
-        //  Lobular carcinoma in situ 8522/2 OR
-        //  In situ Paget 8543/2 OR
-        //  Invasive Paget 8543/3 OR
-        //  Other in situ 8500/2 (prior to 2018, DCIS and other in situ was coded 8523/2)
-        //  Invasive carcinoma NST/duct subsequent to a diagnosis of mixed invasive carcinoma NST/duct AND:
-        //  Invasive lobular 8522/3 OR
-        //  Invasive Paget 8541/3 OR
-        //  Other invasive carcinoma 8523/3
-        ruleStepToTest = "M10";
+        //Rule M11 - Abstract a single primary when the following occurs in the same breast:
+        //- DCIS (8500/2) before or after a diagnosis of:
+        //        - Any in situ combination code that includes ductal (8522/2, 8543/2)
+        //- Invasive carcinoma NST/duct (8500/3) before or after a diagnosis of:
+        //        - Any invasive combination code that includes ductal (8522/3, 8523/3, 8541/3, 8543/3)
+        //- LCIS (8520/2, 8519/2) before or after a diagnosis of:
+        //        - Any in situ combination code that includes lobular (8522/2, 8524/2)
+        //- Invasive lobular (8520/3) before or after a diagnosis of:
+        //        - Any invasive combination code that includes lobular (8522/3, 8524/3)
+        ruleStepToTest = "M11";
         ruleCountToTest = 5;
         i1.setPrimarySite("C504");
         i1.setHistologyIcdO3("8543");
@@ -210,7 +209,6 @@ public class Mph2018RuleTests {
         Assert.assertEquals(MphUtils.MpResult.SINGLE_PRIMARY, output.getResult());
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
         Assert.assertEquals(ruleStepToTest, output.getStep());
-        Assert.assertTrue(output.getReason().contains("conditions are a single primary"));
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8541");
         i1.setBehaviorIcdO3("3");
@@ -227,12 +225,24 @@ public class Mph2018RuleTests {
         Assert.assertEquals(MphUtils.MpResult.SINGLE_PRIMARY, output.getResult());
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
         Assert.assertEquals(ruleStepToTest, output.getStep());
-        Assert.assertTrue(output.getReason().contains("conditions are a single primary"));
-        // Does not apply
+        // 2027 update (after or before)
         i1.setDateOfDiagnosisYear("2018");
         i2.setDateOfDiagnosisYear("2016");
         output = _utils.computePrimaries(i1, i2);
-        Assert.assertNotEquals(ruleStepToTest, output.getStep());
+        Assert.assertEquals(ruleStepToTest, output.getStep());
+        // 2027 New combinations
+        i1.setHistologyIcdO3("8520");
+        i1.setBehaviorIcdO3("2");
+        i2.setHistologyIcdO3("8524");
+        i2.setBehaviorIcdO3("2");
+        output = _utils.computePrimaries(i1, i2);
+        Assert.assertEquals(ruleStepToTest, output.getStep());
+        i1.setHistologyIcdO3("8522");
+        i1.setBehaviorIcdO3("3");
+        i2.setHistologyIcdO3("8520");
+        i2.setBehaviorIcdO3("3");
+        output = _utils.computePrimaries(i1, i2);
+        Assert.assertEquals(ruleStepToTest, output.getStep());
         // Does not apply
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8522");
@@ -249,8 +259,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M11 Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 3 of Table 3 in the Equivalent Terms and Definitions. Timing is irrelevant.
-        ruleStepToTest = "M11";
+        // Rule M12 Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 3 of Table 3 in the Equivalent Terms and Definitions. Timing is irrelevant.
+        ruleStepToTest = "M12";
         ruleCountToTest = 6;
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8035");
@@ -427,8 +437,8 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M12 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 3 in the Equivalent Terms and Definitions. Timing is irrelevant.
-        ruleStepToTest = "M12";
+        // Rule M13 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 3 in the Equivalent Terms and Definitions. Timing is irrelevant.
+        ruleStepToTest = "M13";
         ruleCountToTest = 7;
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8200");
@@ -630,8 +640,8 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleStepToTest, output.getStep());
         Assert.assertTrue(output.getReason().contains("same row in Table 3"));
 
-        // Rule M13 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 3 in the Equivalent Terms and Definitions. Timing is irrelevant.
-        ruleStepToTest = "M13";
+        // Rule M14 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 3 in the Equivalent Terms and Definitions. Timing is irrelevant.
+        ruleStepToTest = "M14";
         ruleCountToTest = 8;
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8315");
@@ -702,8 +712,8 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleStepToTest, output.getStep());
         Assert.assertTrue(output.getReason().contains("different rows in Table 3"));
 
-        // Rule M14 Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor in the same breast.
-        ruleStepToTest = "M14";
+        // Rule M15 Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor in the same breast.
+        ruleStepToTest = "M15";
         ruleCountToTest = 9;
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8401");
@@ -734,8 +744,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M15 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor in the same breast.
-        ruleStepToTest = "M15";
+        // Rule M16 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor in the same breast.
+        ruleStepToTest = "M16";
         ruleCountToTest = 10;
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8523");
@@ -755,8 +765,8 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleStepToTest, output.getStep());
         Assert.assertTrue(output.getReason().contains("invasive tumor following an in situ tumor less than or equal to 60 days"));
 
-        // Rule M16 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor in the same breast.
-        ruleStepToTest = "M16";
+        // Rule M17 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor in the same breast.
+        ruleStepToTest = "M17";
         ruleCountToTest = 11;
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8401");
@@ -780,10 +790,10 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M17 Abstract a single primary when none of the previous rules apply.
+        // Rule M18 Abstract a single primary when none of the previous rules apply.
         // Unable to trigger this rule.
         /*
-        ruleStepToTest = "M17";
+        ruleStepToTest = "M18";
         ruleCountToTest = 14;
         i1.setPrimarySite("C500");
         i1.setHistologyIcdO3("8529");
@@ -816,10 +826,10 @@ public class Mph2018RuleTests {
         String ruleStepToTest;
         int ruleCountToTest;
 
-        // Rule M3 Abstract a single primary when there is adenocarcinoma in situ and/or invasive in at least one polyp AND
+        // Rule M4 Abstract a single primary when there is adenocarcinoma in situ and/or invasive in at least one polyp AND
         //  - There is a clinical diagnosis of familial polyposis (FAP) OR
         //  - Greater than 100 polyps are documented (no diagnosis of FAP)
-        ruleStepToTest = "M3";
+        ruleStepToTest = "M4";
         ruleCountToTest = 1;
         i1.setPrimarySite("C180");
         i1.setHistologyIcdO3("8220");
@@ -859,9 +869,9 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M4 Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes that differ at the second CXxx and/or third CxXx character.
+        // Rule M5 Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes that differ at the second CXxx and/or third CxXx character.
         // C180-C189, C199, C209
-        ruleStepToTest = "M4";
+        ruleStepToTest = "M5";
         ruleCountToTest = 2;
         i1.setPrimarySite("C180");
         i1.setHistologyIcdO3("8221");
@@ -901,8 +911,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M5 Abstract multiple primaries when separate/non-contiguous tumors are different subtypes in the Equivalent Terms and Definitions. Timing is irrelevant.
-        ruleStepToTest = "M5";
+        // Rule M6 Abstract multiple primaries when separate/non-contiguous tumors are different subtypes in the Equivalent Terms and Definitions. Timing is irrelevant.
+        ruleStepToTest = "M6";
         ruleCountToTest = 3;
         i1.setPrimarySite("C180");
         i1.setHistologyIcdO3("8200");
@@ -966,8 +976,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M6 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 1 in the Equivalent Terms and Definitions. Timing is irrelevant.
-        ruleStepToTest = "M6";
+        // Rule M7 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 1 in the Equivalent Terms and Definitions. Timing is irrelevant.
+        ruleStepToTest = "M7";
         ruleCountToTest = 4;
         i1.setPrimarySite("C180");
         i1.setHistologyIcdO3("8140");
@@ -1045,7 +1055,7 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M7 Abstract multiple primaries when a subsequent tumor arises at the anastomotic site AND:
+        // Rule M8 Abstract multiple primaries when a subsequent tumor arises at the anastomotic site AND:
         // -  One tumor is a NOS and the other is a subtype/variant of that NOS OR
         // -  The subsequent tumor occurs greater than 24 months after original tumor resection OR
         // - The subsequent tumor arises in the mucosa
@@ -1055,7 +1065,7 @@ public class Mph2018RuleTests {
         // AND there was surgery done (surgery codes 30, 32, 40, 31),
         // ABH 9/14/18 - Disabled now per https://www.squishlist.com/ims/seerdms_dev/81114/
         /*
-        ruleStepToTest = "M7";
+        ruleStepToTest = "M8";
         ruleCountToTest = 5;
         i1.setPrimarySite("C180");
         i1.setHistologyIcdO3("8561");
@@ -1072,13 +1082,13 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleStepToTest, output.getStep());
         */
 
-        // Rule M8 Abstract a single primary when a subsequent tumor arises at the anastomotic site AND:
+        // Rule M9 Abstract a single primary when a subsequent tumor arises at the anastomotic site AND:
         // -  The subsequent tumor occurs less than or equal to 24 months after original tumor resection OR
         // -  The tumor arises in colon/rectal wall and/or surrounding tissue; there is no involvement of the mucosa OR
         // -  The pathologist or clinician documents an anastomotic recurrence
         // ABH 9/14/18 - Disabled now per https://www.squishlist.com/ims/seerdms_dev/81114/
         /*
-        ruleStepToTest = "M8";
+        ruleStepToTest = "M9";
         ruleCountToTest = 6;
         i1.setPrimarySite("C180");
         i1.setHistologyIcdO3("8561");
@@ -1094,8 +1104,8 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleStepToTest, output.getStep());
         */
 
-        // Rule M9 Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes that differ at the fourth characters C18X.
-        ruleStepToTest = "M9";
+        // Rule M10 Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes that differ at the fourth characters C18X.
+        ruleStepToTest = "M10";
         ruleCountToTest = 5;
         i1.setPrimarySite("C180");
         i1.setHistologyIcdO3("8140");
@@ -1122,8 +1132,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M10 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than one year after the original diagnosis or last recurrence.
-        ruleStepToTest = "M10";
+        // Rule M11 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than one year after the original diagnosis or last recurrence.
+        ruleStepToTest = "M11";
         ruleCountToTest = 6;
         i1.setPrimarySite("C180");
         i1.setHistologyIcdO3("8140");
@@ -1143,8 +1153,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M11 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 1 in the Equivalent Terms and Definitions. Timing is irrelevant.
-        ruleStepToTest = "M11";
+        // Rule M12 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 1 in the Equivalent Terms and Definitions. Timing is irrelevant.
+        ruleStepToTest = "M12";
         ruleCountToTest = 7;
         i1.setPrimarySite("C180");
         i1.setHistologyIcdO3("8140");
@@ -1212,8 +1222,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M12 Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor.
-        ruleStepToTest = "M12";
+        // Rule M13 Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor.
+        ruleStepToTest = "M13";
         ruleCountToTest = 8;
         i1.setPrimarySite("C180");
         i1.setHistologyIcdO3("8244");
@@ -1257,11 +1267,11 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M13 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor.
+        // Rule M14 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor.
         //This is not going to hit
 
-        // Rule M14 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor.
-        ruleStepToTest = "M14";
+        // Rule M15 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor.
+        ruleStepToTest = "M15";
         ruleCountToTest = 10;
         i1.setPrimarySite("C180");
         i1.setHistologyIcdO3("8244");
@@ -1297,8 +1307,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M15 Abstract a single primary when tumors do not meet any of the above criteria.
-        ruleStepToTest = "M15";
+        // Rule M16 Abstract a single primary when tumors do not meet any of the above criteria.
+        ruleStepToTest = "M16";
         ruleCountToTest = 11;
         i1.setPrimarySite("C180");
         i1.setHistologyIcdO3("8244");
@@ -1342,7 +1352,7 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.MPH_2007_2022_OTHER_SITES, output.getGroupName());
 
-        // Rule M3 Abstract multiple primaries when there are separate/non-contiguous tumors in any two of the following sites:
+        // Rule M4 Abstract multiple primaries when there are separate/non-contiguous tumors in any two of the following sites:
         //   - Aortic body C755 AND carotid body C754
         //   - Hard palate C050 AND/OR soft palate C051 AND/OR uvula C052
         //   - Maxillary sinus C310 AND/OR ethmoid sinus C311 AND/OR frontal sinus C312 AND/OR sphenoid sinus C313
@@ -1351,7 +1361,7 @@ public class Mph2018RuleTests {
         //   - Upper gum C030 AND lower gum C031
         //   - Upper lip C000 or C003 AND lower lip C001 or C004
 
-        ruleStepToTest = "M3";
+        ruleStepToTest = "M4";
         ruleCountToTest = 1;
         //Aortic body C755 AND carotid body C754
         i1.setPrimarySite("C754");
@@ -1480,8 +1490,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M4 Abstract multiple primaries when separate, non-contiguous tumors are present in sites with ICD-O site codes that differ at the second CXxx, and/or third characters CxXx.
-        ruleStepToTest = "M4";
+        // Rule M5 Abstract multiple primaries when separate, non-contiguous tumors are present in sites with ICD-O site codes that differ at the second CXxx, and/or third characters CxXx.
+        ruleStepToTest = "M5";
         ruleCountToTest = 2;
         i1.setPrimarySite("C000");
         i2.setPrimarySite("C148");
@@ -1499,7 +1509,7 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
         // Rule M5 Abstract multiple primaries when there are separate, non-contiguous tumors on both the right side and the left side of a paired site.
-        ruleStepToTest = "M5";
+        ruleStepToTest = "M6";
         ruleCountToTest = 3;
         i1.setPrimarySite("C312");
         i1.setHistologyIcdO3("8000");
@@ -1534,8 +1544,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M6 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than five years after the original diagnosis or last recurrence.
-        ruleStepToTest = "M6";
+        // Rule M7 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than five years after the original diagnosis or last recurrence.
+        ruleStepToTest = "M7";
         ruleCountToTest = 4;
         i1.setPrimarySite("C147");
         i1.setBehaviorIcdO3("3");
@@ -1555,8 +1565,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M7 Abstract multiple primaries when separate, non-contiguous tumors are two or more different subtypes/variants in Column 3 of the appropriate site table (Tables 1-9) in the Equivalent Terms and Definitions. Timing is irrelevant.
-        ruleStepToTest = "M7";
+        // Rule M8 Abstract multiple primaries when separate, non-contiguous tumors are two or more different subtypes/variants in Column 3 of the appropriate site table (Tables 1-9) in the Equivalent Terms and Definitions. Timing is irrelevant.
+        ruleStepToTest = "M8";
         ruleCountToTest = 5;
 
         //no histology table for site, questionable
@@ -1803,8 +1813,8 @@ public class Mph2018RuleTests {
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2018_HEAD_AND_NECK, output.getGroupName());
         Assert.assertEquals(MpResult.SINGLE_PRIMARY, output.getResult());
 
-        // Rule M8 Abstract multiple primaries when separate, non-contiguous tumors are on different rows in the appropriate site table (Tables 1-9) in the Equivalent Terms and Definitions. Timing is irrelevant.
-        ruleStepToTest = "M8";
+        // Rule M9 Abstract multiple primaries when separate, non-contiguous tumors are on different rows in the appropriate site table (Tables 1-9) in the Equivalent Terms and Definitions. Timing is irrelevant.
+        ruleStepToTest = "M9";
         ruleCountToTest = 6;
         //table 3 in different rows
         i1.setPrimarySite("C130");
@@ -1832,7 +1842,7 @@ public class Mph2018RuleTests {
         i2.setHistologyIcdO3("8076");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphUtils.MpResult.QUESTIONABLE, output.getResult());
-        Assert.assertEquals("M7", output.getStep());
+        Assert.assertEquals("M8", output.getStep());
         //table 3 same histology not in the table, continue
         i1.setHistologyIcdO3("8075");
         i2.setHistologyIcdO3("8075");
@@ -2125,8 +2135,8 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleStepToTest, output.getStep());
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
 
-        // Rule M9 Abstract a single primary (the invasive)when an in situ tumor is diagnosed after an invasive tumor.
-        ruleStepToTest = "M9";
+        // Rule M10 Abstract a single primary (the invasive)when an in situ tumor is diagnosed after an invasive tumor.
+        ruleStepToTest = "M10";
         ruleCountToTest = 7;
         i1.setPrimarySite("C100");
         i1.setHistologyIcdO3("8071");
@@ -2169,8 +2179,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M10 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor.
-        ruleStepToTest = "M10";
+        // Rule M11 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor.
+        ruleStepToTest = "M11";
         ruleCountToTest = 8;
         i1.setPrimarySite("C100");
         i1.setHistologyIcdO3("8070");
@@ -2195,8 +2205,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M11 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor.
-        ruleStepToTest = "M11";
+        // Rule M12 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor.
+        ruleStepToTest = "M12";
         ruleCountToTest = 9;
         i1.setPrimarySite("C100");
         i1.setHistologyIcdO3("8070");
@@ -2224,11 +2234,11 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphUtils.MpResult.QUESTIONABLE, output.getResult());
         Assert.assertEquals(8, output.getAppliedRules().size());
-        Assert.assertEquals("M10", output.getStep());
+        Assert.assertEquals("M11", output.getStep());
 
-        // Rule M12 Abstract a single primary when separate/non-contiguous tumors in the same primary site are on the same row in the appropriate site table (Tables 1-9) in the Equivalent Terms and Definitions. Timing is irrelevant.
+        // Rule M13 Abstract a single primary when separate/non-contiguous tumors in the same primary site are on the same row in the appropriate site table (Tables 1-9) in the Equivalent Terms and Definitions. Timing is irrelevant.
         // No Table 1 or 2
-        ruleStepToTest = "M12";
+        ruleStepToTest = "M13";
         ruleCountToTest = 10;
         i1.setPrimarySite("C134");
         i1.setHistologyIcdO3("8900");
@@ -2384,7 +2394,7 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
 
-        // Rule M13 Abstract a single primary  when none of the previous rules apply.
+        // Rule M14 Abstract a single primary  when none of the previous rules apply.
         //No case will reach here
 
         //9222/3 is added on the 2024 update, 8851 and 9222/3 multiple
@@ -2401,14 +2411,14 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2018_HEAD_AND_NECK, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M7", output.getStep());
+        Assert.assertEquals("M8", output.getStep());
         //9222/3 and 9220/3 same row
         i1.setHistologyIcdO3("9220");
         i2.setDateOfDiagnosisYear("2022");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2018_HEAD_AND_NECK, output.getGroupName());
         Assert.assertEquals(MpResult.SINGLE_PRIMARY, output.getResult());
-        Assert.assertEquals("M12", output.getStep());
+        Assert.assertEquals("M13", output.getStep());
     }
 
     @Test
@@ -2422,11 +2432,11 @@ public class Mph2018RuleTests {
         String ruleStepToTest;
         int ruleCountToTest;
 
-        // Rule M3 Abstract multiple primaries when multiple tumors are present in sites with ICD-O site codes that differ at the second (CXxx), third (CxXx) and/or fourth characters (CxxX).
+        // Rule M4 Abstract multiple primaries when multiple tumors are present in sites with ICD-O site codes that differ at the second (CXxx), third (CxXx) and/or fourth characters (CxxX).
         // This will never happen since all kidney tumors are C649
 
-        // Rule M4 Abstract a single primary when there are bilateral nephroblastomas (previously called Wilms tumors).
-        ruleStepToTest = "M4";
+        // Rule M5 Abstract a single primary when there are bilateral nephroblastomas (previously called Wilms tumors).
+        ruleStepToTest = "M5";
         ruleCountToTest = 2;
         i1.setPrimarySite("C649");
         i1.setHistologyIcdO3("8960");
@@ -2448,8 +2458,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M5 Abstract multiple primaries when there are tumors in both the right kidney and in the left kidney.
-        ruleStepToTest = "M5";
+        // Rule M6 Abstract multiple primaries when there are tumors in both the right kidney and in the left kidney.
+        ruleStepToTest = "M6";
         ruleCountToTest = 3;
         i1.setPrimarySite("C649");
         i1.setHistologyIcdO3("8060");
@@ -2473,8 +2483,8 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M6 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than three years after the original diagnosis or last recurrence.
-        ruleStepToTest = "M6";
+        // Rule M7 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than three years after the original diagnosis or last recurrence.
+        ruleStepToTest = "M7";
         ruleCountToTest = 4;
         i1.setHistologyIcdO3("8400");
         i1.setBehaviorIcdO3("3");
@@ -2496,7 +2506,7 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Testing of NOS SubTypes for Rules M7 - M9.
+        // Testing of NOS SubTypes for Rules M8 - M10
         i1.setPrimarySite("C649");
         i1.setBehaviorIcdO3("3");
         i1.setLaterality("1");
@@ -2508,7 +2518,7 @@ public class Mph2018RuleTests {
         i2.setDateOfDiagnosisYear("2018");
         i2.setDateOfDiagnosisMonth("2");
 
-        ruleStepToTest = "M7";
+        ruleStepToTest = "M8";
 
         i1.setHistologyIcdO3("8910");
         i2.setHistologyIcdO3("9180");
@@ -2540,7 +2550,7 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        ruleStepToTest = "M8";
+        ruleStepToTest = "M9";
 
         i1.setHistologyIcdO3("8800");
         i2.setHistologyIcdO3("8900");
@@ -2575,7 +2585,7 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleStepToTest, output.getStep());
         Assert.assertEquals(MpResult.QUESTIONABLE, output.getResult());
 
-        ruleStepToTest = "M9";
+        ruleStepToTest = "M10";
 
         i1.setHistologyIcdO3("8312");
         i2.setHistologyIcdO3("8800");
@@ -2602,8 +2612,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M7 Abstract multiple primaries when separate/non-contiguous tumors are different subtypes in the Equivalent Terms and Definitions. Tumors must be in same kidney and timing is irrelevant.
-        ruleStepToTest = "M7";
+        // Rule M8 Abstract multiple primaries when separate/non-contiguous tumors are different subtypes in the Equivalent Terms and Definitions. Tumors must be in same kidney and timing is irrelevant.
+        ruleStepToTest = "M8";
         ruleCountToTest = 5;
         i1.setPrimarySite("C649");
         i1.setHistologyIcdO3("8310");
@@ -2638,8 +2648,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M8 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 1 in the Equivalent Terms and Definitions. Tumors must be in the same kidney.
-        ruleStepToTest = "M8";
+        // Rule M9 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 1 in the Equivalent Terms and Definitions. Tumors must be in the same kidney.
+        ruleStepToTest = "M9";
         ruleCountToTest = 6;
         i1.setPrimarySite("C649");
         i1.setHistologyIcdO3("8312");
@@ -2671,8 +2681,8 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M9 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 1 in the Equivalent Terms and Definitions. Tumors must be in the same kidney and timing is irrelevant.
-        ruleStepToTest = "M9";
+        // Rule M10 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 1 in the Equivalent Terms and Definitions. Tumors must be in the same kidney and timing is irrelevant.
+        ruleStepToTest = "M10";
         ruleCountToTest = 7;
         i1.setPrimarySite("C649");
         i1.setHistologyIcdO3("8240");
@@ -2698,66 +2708,9 @@ public class Mph2018RuleTests {
         Assert.assertTrue(output.getReason().contains("tumors that are on different rows in Table 1"));
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M10 Abstract a single primary when an in situ tumor is diagnosed after an invasive tumor AND tumors occur in the same kidney.
-        ruleStepToTest = "M10";
+        // Rule M11 Abstract a single primary when there are multiple tumors that do not meet any of the above criteria.
+        ruleStepToTest = "M11";
         ruleCountToTest = 8;
-        i1.setHistologyIcdO3("8312");
-        i1.setBehaviorIcdO3("3");
-        i1.setLaterality("1");
-        i1.setDateOfDiagnosisYear("2016");
-        i1.setDateOfDiagnosisMonth("1");
-        i2.setHistologyIcdO3("8317");
-        i2.setBehaviorIcdO3("2");
-        i2.setLaterality("1");
-        i2.setDateOfDiagnosisYear("2018");
-        i2.setDateOfDiagnosisMonth("2");
-        output = _utils.computePrimaries(i1, i2);
-        Assert.assertEquals(MphUtils.MpResult.SINGLE_PRIMARY, output.getResult());
-        Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
-        Assert.assertTrue(output.getReason().contains("in situ tumor diagnosed following an invasive tumor"));
-        Assert.assertEquals(ruleStepToTest, output.getStep());
-        // Does not apply.
-        i1.setLaterality("1");
-        i2.setLaterality("2");
-        output = _utils.computePrimaries(i1, i2);
-        Assert.assertNotEquals(ruleStepToTest, output.getStep());
-        // Does not apply.
-        i2.setLaterality("1");
-        i1.setBehaviorIcdO3("2");
-        i2.setBehaviorIcdO3("3");
-        output = _utils.computePrimaries(i1, i2);
-        Assert.assertNotEquals(ruleStepToTest, output.getStep());
-
-        // Rule M11 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor in the same kidney.
-        //This doesn't hit anymore
-
-        // Rule M12 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor in the same kidney.
-        ruleStepToTest = "M12";
-        ruleCountToTest = 10;
-        i1.setHistologyIcdO3("8312");
-        i1.setBehaviorIcdO3("2");
-        i1.setLaterality("1");
-        i1.setDateOfDiagnosisYear("2016");
-        i1.setDateOfDiagnosisMonth("1");
-        i2.setHistologyIcdO3("8317");
-        i2.setBehaviorIcdO3("3");
-        i2.setLaterality("1");
-        i2.setDateOfDiagnosisYear("2018");
-        i2.setDateOfDiagnosisMonth("2");
-        output = _utils.computePrimaries(i1, i2);
-        Assert.assertEquals(MphUtils.MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
-        Assert.assertTrue(output.getReason().contains("invasive tumor following an in situ tumor more than 60 days after"));
-        Assert.assertEquals(ruleStepToTest, output.getStep());
-        // Does not apply.
-        i1.setLaterality("1");
-        i2.setLaterality("2");
-        output = _utils.computePrimaries(i1, i2);
-        Assert.assertNotEquals(ruleStepToTest, output.getStep());
-
-        // Rule M13 Abstract a single primary when there are multiple tumors that do not meet any of the above criteria.
-        ruleStepToTest = "M13";
-        ruleCountToTest = 11;
         i1.setHistologyIcdO3("8312");
         i1.setBehaviorIcdO3("2");
         i1.setLaterality("1");
@@ -2788,16 +2741,16 @@ public class Mph2018RuleTests {
         // Rule M3 Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes (C34_) that differ at the second CXxx and/or third character CxXx.
         // This will never be true, lung group is C340-C349, 2nd and 3rd characters are always the same.
 
-        // Rule M4 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than three years after the original diagnosis or last recurrence.
-        ruleStepToTest = "M4";
+        // Rule M5 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than three years after the original diagnosis or last recurrence.
+        ruleStepToTest = "M5";
         ruleCountToTest = 2;
         i1.setPrimarySite("C342");
-        i1.setHistologyIcdO3("8046");
+        i1.setHistologyIcdO3("8010");
         i1.setBehaviorIcdO3("3");
         i1.setDateOfDiagnosisYear("2018");
         i1.setDateOfDiagnosisMonth("09");
         i2.setPrimarySite("C349");
-        i2.setHistologyIcdO3("8046");
+        i2.setHistologyIcdO3("8010");
         i2.setBehaviorIcdO3("3");
         i2.setDateOfDiagnosisYear("2015");
         //i2.setDateOfDiagnosisMonth(null);
@@ -2818,15 +2771,15 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M5 Abstract multiple primaries when there is at least one tumor with neuroendocrine carcinoma or subtype/variant of neuroendocrine carcinoma or neuroendocrine tumor or subtype/variant of neuroendocrine tumor and there is another tumor with non-small cell carcinoma subtypes/variant.
-        ruleStepToTest = "M5";
+        // Rule M6 Abstract multiple primaries when there is at least one tumor with neuroendocrine carcinoma or subtype/variant of neuroendocrine carcinoma or neuroendocrine tumor or subtype/variant of neuroendocrine tumor and there is another tumor with non-small cell carcinoma subtypes/variant.
+        ruleStepToTest = "M6";
         ruleCountToTest = 3;
         i1.setPrimarySite("C342");
         i1.setHistologyIcdO3("8041");
         i1.setDateOfDiagnosisYear("2018");
         i1.setDateOfDiagnosisMonth("09");
         i2.setPrimarySite("C349");
-        i2.setHistologyIcdO3("8046");
+        i2.setHistologyIcdO3("8010");
         i2.setDateOfDiagnosisYear("2016");
         i2.setDateOfDiagnosisMonth("08");
         output = _utils.computePrimaries(i1, i2);
@@ -2839,7 +2792,7 @@ public class Mph2018RuleTests {
         Assert.assertEquals(MphUtils.MpResult.MULTIPLE_PRIMARIES, output.getResult());
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
         Assert.assertEquals(ruleStepToTest, output.getStep());
-        i1.setHistologyIcdO3("8046");
+        i1.setHistologyIcdO3("8010");
         i2.setHistologyIcdO3("8045");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphUtils.MpResult.MULTIPLE_PRIMARIES, output.getResult());
@@ -2869,14 +2822,14 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
         // Does not apply
-        i1.setHistologyIcdO3("8046");
+        i1.setHistologyIcdO3("8010");
         i2.setHistologyIcdO3("8239");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
 
-        // Rule M6 Abstract multiple primaries when separate/non-contiguous tumors are different subtypes in the Equivalent Terms and Definitions.  Timing is irrelevant.
-        ruleStepToTest = "M6";
+        // Rule M7 Abstract multiple primaries when separate/non-contiguous tumors are different subtypes in the Equivalent Terms and Definitions.  Timing is irrelevant.
+        ruleStepToTest = "M7";
         ruleCountToTest = 4;
         i1.setHistologyIcdO3("8480");
         i1.setDateOfDiagnosisYear("2018");
@@ -2921,8 +2874,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M7 Abstract a single primary when synchronous, separate/non-contiguous tumors in the same lung are on the same row in Table 3 in the Equivalent Terms and Definitions.
-        ruleStepToTest = "M7";
+        // Rule M8 Abstract a single primary when synchronous, separate/non-contiguous tumors in the same lung are on the same row in Table 3 in the Equivalent Terms and Definitions.
+        ruleStepToTest = "M8";
         ruleCountToTest = 5;
         i1.setPrimarySite("C342");
         i1.setHistologyIcdO3("8041");
@@ -2972,8 +2925,8 @@ public class Mph2018RuleTests {
         Assert.assertEquals(MpResult.QUESTIONABLE, output.getResult());
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M8 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 3 in the Equivalent Terms and Definitions or a combination code in Table 2 and a code from Table 3. Timing is irrelevant.
-        ruleStepToTest = "M8";
+        // Rule M9 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 3 in the Equivalent Terms and Definitions or a combination code in Table 2 and a code from Table 3. Timing is irrelevant.
+        ruleStepToTest = "M9";
         ruleCountToTest = 6;
         i1.setHistologyIcdO3("8200");
         i1.setDateOfDiagnosisYear("2018");
@@ -3012,11 +2965,11 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M9 Abstract a single primaryi when there are simultaneous multiple tumors:
+        // Rule M10 Abstract a single primaryi when there are simultaneous multiple tumors:
         //- In both lungs (multiple in right and multiple in left) OR
         //- In the same lung OR
         //- Single tumor in one lung; multiple tumors in contralateral lung
-        ruleStepToTest = "M9";
+        ruleStepToTest = "M10";
         ruleCountToTest = 7;
         i1.setPrimarySite("C342");
         i1.setHistologyIcdO3("8041");
@@ -3075,7 +3028,7 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MpResult.QUESTIONABLE, output.getResult());
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
-        Assert.assertTrue(output.getReason().contains("M9"));
+        Assert.assertTrue(output.getReason().contains("M10"));
         Assert.assertEquals(ruleStepToTest, output.getStep());
         // Does not apply.
         i1.setDateOfDiagnosisMonth("09");
@@ -3083,8 +3036,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M10 Abstract a single primary when an in situ tumor is diagnosed after an invasive tumor AND tumors occur in the same lung.
-        ruleStepToTest = "M10";
+        // Rule M11 Abstract a single primary when an in situ tumor is diagnosed after an invasive tumor AND tumors occur in the same lung.
+        ruleStepToTest = "M11";
         ruleCountToTest = 8;
         i1.setPrimarySite("C342");
         i1.setHistologyIcdO3("8140");
@@ -3111,8 +3064,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M11 Abstract multiple primaries when there is a single tumor in each lung (one tumor in the right lung and one tumor in the left lung).
-        ruleStepToTest = "M11";
+        // Rule M12 Abstract multiple primaries when there is a single tumor in each lung (one tumor in the right lung and one tumor in the left lung).
+        ruleStepToTest = "M12";
         ruleCountToTest = 9;
         i1.setPrimarySite("C342");
         i1.setHistologyIcdO3("8140");
@@ -3139,10 +3092,10 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M12 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor in the same lung.
+        // Rule M13 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor in the same lung.
         // This cannot be triggered. Rule M9 will catch all of these cases. This is an intentional backup rule for "humans" who don't use M9 correctly.
         /*
-        ruleStepToTest = "M12";
+        ruleStepToTest = "M13";
         ruleCountToTest = 10;
         i1.setPrimarySite("C342");
         i1.setHistologyIcdO3("8253");
@@ -3174,8 +3127,8 @@ public class Mph2018RuleTests {
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
         */
 
-        // Rule M13 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor in the same lung.
-        ruleStepToTest = "M13";
+        // Rule M14 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor in the same lung.
+        ruleStepToTest = "M14";
         ruleCountToTest = 11;
         i1.setPrimarySite("C342");
         i1.setHistologyIcdO3("8253");
@@ -3199,10 +3152,10 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M14 Abstract a single primary when none of the previous rules apply.
+        // Rule M15 Abstract a single primary when none of the previous rules apply.
         // Cannot be tested.
         /*
-        ruleStepToTest = "M14";
+        ruleStepToTest = "M15";
         ruleCountToTest = 12;
         i1.setPrimarySite("C342");
         i1.setHistologyIcdO3("8253");
@@ -4155,10 +4108,10 @@ public class Mph2018RuleTests {
         String ruleStepToTest;
         int ruleCountToTest;
 
-        // Rule M3 Abstract multiple primaries when there are:
+        // Rule M4 Abstract multiple primaries when there are:
         // - Separate/non-contiguous tumors in both the right AND left renal pelvis AND
         // - No other urinary sites are involved with separate/non-contiguous tumors
-        ruleStepToTest = "M3";
+        ruleStepToTest = "M4";
         ruleCountToTest = 1;
         i1.setPrimarySite("C659");
         i1.setHistologyIcdO3("8720");
@@ -4180,10 +4133,10 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M4 Abstract multiple primaries when there are:
+        // Rule M5 Abstract multiple primaries when there are:
         // - Separate/non-contiguous tumors in the right AND left ureter AND
         // - No other urinary sites are involved with separate/non-contiguous tumors
-        ruleStepToTest = "M4";
+        ruleStepToTest = "M5";
         ruleCountToTest = 2;
         i1.setPrimarySite("C669");
         i2.setPrimarySite("C669");
@@ -4198,10 +4151,10 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M5 Abstract a single primary when tumors are noninvasive in situ /2 urothelial carcinoma (flat tumor) 8120/2 in the following sites:
+        // Rule M6 Abstract a single primary when tumors are noninvasive in situ /2 urothelial carcinoma (flat tumor) 8120/2 in the following sites:
         //- Bladder C67_ AND
         //- One or both ureter(s) C669
-        ruleStepToTest = "M5";
+        ruleStepToTest = "M6";
         ruleCountToTest = 3;
         i1.setPrimarySite("C670");
         i1.setHistologyIcdO3("8120");
@@ -4236,8 +4189,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M6 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor.
-        ruleStepToTest = "M6";
+        // Rule M7 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor.
+        ruleStepToTest = "M7";
         ruleCountToTest = 4;
         i1.setPrimarySite("C670");
         i1.setHistologyIcdO3("8070");
@@ -4257,10 +4210,10 @@ public class Mph2018RuleTests {
         Assert.assertTrue(output.getReason().contains("in situ tumor more than 60 days after"));
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M7 Abstract a single primary when the patient has multiple occurrences of /2 urothelial carcinoma in the bladder. Tumors may be any combination of:
+        // Rule M8 Abstract a single primary when the patient has multiple occurrences of /2 urothelial carcinoma in the bladder. Tumors may be any combination of:
         //-In situ urothelial carcinoma 8120/2 AND/OR
         //-Papillary urothelial carcinoma noninvasive 8130/2 (does not include micropapillary subtype)
-        ruleStepToTest = "M7";
+        ruleStepToTest = "M8";
         ruleCountToTest = 5;
         i1.setPrimarySite("C670");
         i1.setHistologyIcdO3("8120");
@@ -4286,8 +4239,8 @@ public class Mph2018RuleTests {
         Assert.assertTrue(output.getReason().contains("noninvasive in situ /2 urothelial carcinoma (flat tumor) 8120/2"));
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        //Rule M8 Abstract multiple primaries when the patient has micropapillary urothelial carcinoma 8131/3 AND a urothelial carcinoma 8120/3 (including papillary 8130/3). Tumors may be in the same urinary site OR in any combination of urinary sites (C67._. C65.9, C66.9, C68_).
-        ruleStepToTest = "M8";
+        //Rule M9 Abstract multiple primaries when the patient has micropapillary urothelial carcinoma 8131/3 AND a urothelial carcinoma 8120/3 (including papillary 8130/3). Tumors may be in the same urinary site OR in any combination of urinary sites (C67._. C65.9, C66.9, C68_).
+        ruleStepToTest = "M9";
         ruleCountToTest = 6;
         i1.setPrimarySite("C670");
         i1.setHistologyIcdO3("8131");
@@ -4316,10 +4269,10 @@ public class Mph2018RuleTests {
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        //Rule M9 Abstract a single primary when the patient has multiple invasive urothelial cell carcinomas in the bladder. All tumors are either:
+        //Rule M10 Abstract a single primary when the patient has multiple invasive urothelial cell carcinomas in the bladder. All tumors are either:
         //-Multiple occurrences of urothelial or urothelial subtypes (with exception of micropapillary) OR
         //-Multiple occurrences of micropapillary
-        ruleStepToTest = "M9";
+        ruleStepToTest = "M10";
         ruleCountToTest = 7;
         i1.setPrimarySite("C670");
         i1.setHistologyIcdO3("8020");
@@ -4339,8 +4292,8 @@ public class Mph2018RuleTests {
         Assert.assertTrue(output.getReason().contains("invasive urothelial cell carcinomas"));
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M10 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than three years after the original diagnosis or last recurrence.
-        ruleStepToTest = "M10";
+        // Rule M11 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than three years after the original diagnosis or last recurrence.
+        ruleStepToTest = "M11";
         ruleCountToTest = 8;
         i1.setPrimarySite("C679");
         i1.setHistologyIcdO3("8610");
@@ -4375,9 +4328,9 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M11 Abstract a single primary when there are rothelial carcinomas in multiple urinary organs.
+        // Rule M12 Abstract a single primary when there are rothelial carcinomas in multiple urinary organs.
         //"8120", "8031", "8082", "8130", "8131", "8020", "8122"
-        ruleStepToTest = "M11";
+        ruleStepToTest = "M12";
         ruleCountToTest = 9;
         i1.setPrimarySite("C659");
         i1.setHistologyIcdO3("8031");
@@ -4401,8 +4354,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M12 Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 3 of Table 2 in the Equivalent Terms and Definitions. Timing is irrelevant.
-        ruleStepToTest = "M12";
+        // Rule M13 Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 3 of Table 2 in the Equivalent Terms and Definitions. Timing is irrelevant.
+        ruleStepToTest = "M13";
         ruleCountToTest = 10;
         i1.setPrimarySite("C670");
         i1.setHistologyIcdO3("8144");
@@ -4432,8 +4385,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M13 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 2 in the Equivalent Terms and Definitions. Timing is irrelevant.
-        ruleStepToTest = "M13";
+        // Rule M14 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 2 in the Equivalent Terms and Definitions. Timing is irrelevant.
+        ruleStepToTest = "M14";
         ruleCountToTest = 11;
         i1.setPrimarySite("C670");
         i1.setHistologyIcdO3("8070");
@@ -4478,8 +4431,8 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // M14- Tumors in sites with ICD-O-3 topography codes that are different at the second (C?xx) and/or third (Cx?x) character are multiple primaries.
-        ruleStepToTest = "M14";
+        // M15- Tumors in sites with ICD-O-3 topography codes that are different at the second (C?xx) and/or third (Cx?x) character are multiple primaries.
+        ruleStepToTest = "M15";
         ruleCountToTest = 12;
         i1.setPrimarySite("C670");
         i1.setHistologyIcdO3("8051");
@@ -4497,8 +4450,8 @@ public class Mph2018RuleTests {
         Assert.assertTrue(output.getReason().contains("Tumors in sites with ICD-O-3 topography codes"));
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M15 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 2 in the Equivalent Terms and Definitions.
-        ruleStepToTest = "M15";
+        // Rule M16 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 2 in the Equivalent Terms and Definitions.
+        ruleStepToTest = "M16";
         ruleCountToTest = 13;
         i1.setPrimarySite("C670");
         i1.setHistologyIcdO3("8070");
@@ -4546,10 +4499,10 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M16 Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor AND tumors:
+        // Rule M17 Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor AND tumors:
         // - Occur in the same urinary site OR
         // - The original tumors are multifocal/multicentric and occur in multiple urinary sites; subsequent tumor(s) are in at least one of the previously involved urinary sites
-        ruleStepToTest = "M16";
+        ruleStepToTest = "M17";
         ruleCountToTest = 14;
         i1.setPrimarySite("C670");
         i1.setHistologyIcdO3("8070");
@@ -4580,13 +4533,13 @@ public class Mph2018RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertNotEquals(ruleStepToTest, output.getStep());
 
-        // Rule M17 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor AND tumors:
+        // Rule M18 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor AND tumors:
         // - Occur in the same urinary site OR
         // - Original tumor is multifocal/multicentric and involves multiple urinary sites; the subsequent invasive tumor(s) occur in at least one of the previously involved urinary sites
         //This rule will never hit
 
-        // Rule M18 Abstract a single primary when tumors do not meet any of the above criteria.
-        ruleStepToTest = "M18";
+        // Rule M19 Abstract a single primary when tumors do not meet any of the above criteria.
+        ruleStepToTest = "M19";
         ruleCountToTest = 16;
         i1.setPrimarySite("C670");
         i1.setHistologyIcdO3("8070");

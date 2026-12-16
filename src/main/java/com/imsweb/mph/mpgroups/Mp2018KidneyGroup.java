@@ -28,8 +28,8 @@ public class Mp2018KidneyGroup extends MphGroup {
         super(MphConstants.STR_2018_AND_LATER_KIDNEY, MphConstants.SOLID_TUMOR_2018_KIDNEY, "C649", null, null,
                 "9590-9993, 9140", "2-3,6", "2018-9999");
 
-        // Rule M3 Abstract multiple primaries when multiple tumors are present in sites with ICD-O site codes that differ at the second (CXxx), third (CxXx) and/or fourth characters (CxxX).
-        MphRule rule = new MphRule(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M3") {
+        // Rule M4 Abstract multiple primaries when multiple tumors are present in sites with ICD-O site codes that differ at the second (CXxx), third (CxXx) and/or fourth characters (CxxX).
+        MphRule rule = new MphRule(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M4") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
@@ -43,8 +43,8 @@ public class Mp2018KidneyGroup extends MphGroup {
         rule.getNotes().add("When codes differ at the second, third, or fourth characters, the tumors are in different primary sites.");
         _rules.add(rule);
 
-        // Rule M4 Abstract a single primary when there are bilateral nephroblastomas (previously called Wilms tumors).
-        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M4") {
+        // Rule M5 Abstract a single primary when there are bilateral nephroblastomas (previously called Wilms tumors).
+        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M5") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
@@ -59,16 +59,16 @@ public class Mp2018KidneyGroup extends MphGroup {
         rule.getNotes().add("Timing is irrelevant; the tumors may occur simultaneously OR the contralateral tumor may be diagnosed later (no time limit)");
         _rules.add(rule);
 
-        // Rule M5 Abstract multiple primaries when there are tumors in both the right kidney and in the left kidney.
-        rule = new MpRuleLaterality(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M5");
+        // Rule M6 Abstract multiple primaries when there are tumors in both the right kidney and in the left kidney.
+        rule = new MpRuleLaterality(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M6");
         rule.setQuestion("Are there tumors in both the left and right kidney?");
         rule.setReason("Tumors in both the right kidney and in the left kidney are multiple primaries.");
         rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
         rule.getNotes().add("ONLY abstract a single primary when pathology proves the tumor(s) in one kidney is/are metastatic from the other kidney.");
         _rules.add(rule);
 
-        // Rule M6 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than three years after the original diagnosis or last recurrence.
-        rule = new MpRuleYearsApart(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M6", 3);
+        // Rule M7 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than three years after the original diagnosis or last recurrence.
+        rule = new MpRuleYearsApart(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M7", 3);
         rule.getNotes().add("Clinically disease-free means that there was no evidence of recurrence on follow-up.");
         rule.getNotes().add("  - Scans are NED");
         rule.getNotes().add("  - Urine cytology is negative");
@@ -81,8 +81,8 @@ public class Mp2018KidneyGroup extends MphGroup {
         rule.getNotes().add("The location and histology of the subsequent tumor is irrelevant. Kidney tumors that occur more than 3 years apart are always multiple primaries.");
         _rules.add(rule);
 
-        // Rule M7 Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 2, Table 1 in the Site-group Instructions. Tumors must be in same kidney and timing is irrelevant.
-        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M7") {
+        // Rule M8 Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 2, Table 1 in the Site-group Instructions. Tumors must be in same kidney and timing is irrelevant.
+        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M8") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
@@ -108,8 +108,8 @@ public class Mp2018KidneyGroup extends MphGroup {
                 "- Different NOS: Pleomorphic rhabdomyosarcoma 8901/3 is a subtype/variant of rhabdomyosarcoma 8900/3; large cell neuroendocrine carcinoma 8013/3 is a subtype of small cell neuroendocrine tumor 8041/3. They are distinctly different histologies. Abstract multiple primaries.");
         _rules.add(rule);
 
-        // Rule M8 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 1 in the Site-group Instructions. Tumors must be in the same kidney.
-        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M8") {
+        // Rule M9 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 1 in the Site-group Instructions. Tumors must be in the same kidney.
+        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M9") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
@@ -167,43 +167,15 @@ public class Mp2018KidneyGroup extends MphGroup {
         rule.getNotes().add("  - A NOS (column 1/column 2) and the other is a subtype/variant of that NOS (column 3)");
         _rules.add(rule);
 
-        // Rule M9 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 1 in the Site-group Instructions. Tumors must be in the same kidney and timing is irrelevant.
-        rule = new MpRuleDifferentRowInTable(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M9", MphConstants.KIDNEY_2018_TABLE1_ROWS);
+        // Rule M10 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 1 in the Site-group Instructions. Tumors must be in the same kidney and timing is irrelevant.
+        rule = new MpRuleDifferentRowInTable(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M10", MphConstants.KIDNEY_2018_TABLE1_ROWS);
         rule.setQuestion("Are separate/non-contiguous tumors on different rows in Table 1 in the Site-group Instructions (Tumors must be in the same kidney)?");
         rule.setReason("Separate/non-contiguous tumors that are on different rows in Table 1 in the Site-group Instructions (Tumors must be in the same kidney), are multiple primaries.");
         rule.getNotes().add("Each row in the table is a distinctly different histology.");
         _rules.add(rule);
 
-        // Rule M10 Abstract a single primary when an in situ tumor is diagnosed after an invasive tumor AND tumors occur in the same kidney.
-        rule = new MpRuleInsituAfterInvasiveSameSide(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M10");
-        rule.setQuestion("Is there an in situ tumor following an invasive tumor and tumors are in the same kidney?");
-        rule.setReason("An in situ tumor diagnosed following an invasive tumor and tumors are in the same kidney is a single primary.");
-        rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
-        rule.getNotes().add("The tumors may be a NOS and a subtype/variant of that NOS. See Table 1 in the Site-group Instructions for listings of NOS and subtype/variants.");
-        rule.getNotes().add("Once the patient has an invasive tumor, the in situ is recorded as a recurrence for those registrars who collect recurrence data.");
-        _rules.add(rule);
-
-        // Rule M11 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor in the same kidney.
-        rule = new MpRuleInvasiveAfterInsituLessThan60DaysSameSide(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M11");
-        rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
-        rule.getNotes().add("The tumors may be a NOS and a subtype/variant of that NOS.");
-        rule.getNotes().add("When the case has been abstracted, change behavior code on original abstract from /2 to /3.");
-        rule.getNotes().add("Do not change date of diagnosis.");
-        rule.getNotes().add("If the case has already been submitted to the central registry, report all changes.");
-        rule.getNotes().add(
-                "The physician may stage both tumors because staging and determining multiple primaries are done for different reasons. Staging determines which treatment would be most effective. Determining multiple primaries is done to stabilize the data for the study of epidemiology (long-term studies done on incidence, mortality, and causation of a disease with the goal of reducing or eliminating that disease).");
-        rule.getNotes().add("See the COC and SEER manuals for instructions on coding other data items such as Date of Diagnosis, Accession Year and Sequence Number.");
-        _rules.add(rule);
-
-        // Rule M12 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor in the same kidney.
-        rule = new MpRuleInvasiveAfterInsituGreaterThan60Days(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M12");
-        rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
-        rule.getNotes().add("Abstract both the invasive and in situ tumors.");
-        rule.getNotes().add("Abstract as multiple primaries even if physician states the invasive tumor is disease recurrence or progression.");
-        _rules.add(rule);
-
-        // Rule M13 Abstract a single primary when there are multiple tumors that do not meet any of the above criteria.
-        rule = new MpRuleNoCriteriaSatisfied(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M13");
+        // Rule M11 Abstract a single primary when there are multiple tumors that do not meet any of the above criteria.
+        rule = new MpRuleNoCriteriaSatisfied(MphConstants.SOLID_TUMOR_2018_KIDNEY, "M11");
         rule.getNotes().add("Use this rule as a last resort.  Please confirm that you have not overlooked an applicable rule.");
         rule.getExamples().add(
                 "Patient presents in 2018 with renal cell carcinoma in the right kidney.  Patient has a history of a previous renal cell carcinoma in the right kidney diagnosed in 2016.  This is a single primary because it is the same primary site and the same histology.");

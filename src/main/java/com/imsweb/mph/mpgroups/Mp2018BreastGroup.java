@@ -5,6 +5,7 @@ package com.imsweb.mph.mpgroups;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import com.imsweb.mph.MphConstants;
 import com.imsweb.mph.MphGroup;
@@ -31,17 +32,17 @@ public class Mp2018BreastGroup extends MphGroup {
         super(MphConstants.STR_2018_AND_LATER_BREAST, MphConstants.SOLID_TUMOR_2018_BREAST, "C500-C506, C508-C509", null, null,
                 "9590-9993, 9140", "2-4,6", "2018-9999");
 
-        // Rule M4 Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes that differ at the second (CXxx) and/or third characters (CxXx).
-        MphRule rule = new MpRulePrimarySite(MphConstants.SOLID_TUMOR_2018_BREAST, "M4");
+        // Rule M5 Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes that differ at the second (CXxx) and/or third characters (CxXx).
+        MphRule rule = new MpRulePrimarySite(MphConstants.SOLID_TUMOR_2018_BREAST, "M5");
         rule.getNotes().add(
                 "Tumors with site codes that differ at the second or third character are in different primary sites; for example, a breast tumor C50x and a colon tumor C18x differ at the second and third character.");
         rule.getNotes().add(
                 "This rule does not include metastases. Metastatic tumors are not used to determine multiple primaries; for example, liver metastases from the breast cancer would not be counted as a second primary.");
         _rules.add(rule);
 
-        // Rule M5 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than five years after the
+        // Rule M6 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than five years after the
         // original diagnosis or last recurrence.
-        rule = new MpRuleYearsApart(MphConstants.SOLID_TUMOR_2018_BREAST, "M5", 5);
+        rule = new MpRuleYearsApart(MphConstants.SOLID_TUMOR_2018_BREAST, "M6", 5);
         rule.getNotes().add("The rules are hierarchical. This rule only applies when there is a subsequent breast tumor.");
         rule.getNotes().add("Clinically disease-free means that there was no evidence of recurrence on follow-up.");
         rule.getNotes().add("  - Mammograms are NED");
@@ -56,10 +57,10 @@ public class Mp2018BreastGroup extends MphGroup {
                 "When a breast resection was done and a subsequent tumor is identified in the remaining chest wall, muscle, or skin AND there was no residual breast tissue identified in the resected specimen, this is a recurrence and not a new primary. ");
         _rules.add(rule);
 
-        // Rule M6 Abstract a single primary when there is inflammatory carcinoma in:
+        // Rule M7 Abstract a single primary when there is inflammatory carcinoma in:
         // - Multiple quadrants of same breast OR
         // - Bilateral breasts
-        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_BREAST, "M6") {
+        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_BREAST, "M7") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
@@ -73,8 +74,8 @@ public class Mp2018BreastGroup extends MphGroup {
         rule.setReason("Inflammatory carcinoma in multiple quadrants of the same breast or in bilateral breasts is a single primary.");
         _rules.add(rule);
 
-        // Rule M7 Abstract multiple primaries when there is bilateral breast cancer (both right and left breast).
-        rule = new MpRuleLaterality(MphConstants.SOLID_TUMOR_2018_BREAST, "M7");
+        // Rule M8 Abstract multiple primaries when there is bilateral breast cancer (both right and left breast).
+        rule = new MpRuleLaterality(MphConstants.SOLID_TUMOR_2018_BREAST, "M8");
         rule.setQuestion("Is there a tumor(s) in each breast?");
         rule.setReason("Tumors on both sides (right and left breast) are multiple primaries.");
         rule.getNotes().add(
@@ -82,10 +83,10 @@ public class Mp2018BreastGroup extends MphGroup {
         rule.getNotes().add("The histologies within each breast may be the same or different.");
         _rules.add(rule);
 
-        /*Suzanne Adams confirmed that we are skipping M8 and M9
+        /*Suzanne Adams confirmed that we are skipping M9 and M10
 
-        // Rule M8 Abstract a single primary when the diagnosis is Paget disease with synchronous underlying in situ or invasive carcinoma NST (duct/ductal).
-        rule = new MphRule(MphConstants.MP_2018_BREAST_GROUP_NAME, "M8") {
+        // Rule M9 Abstract a single primary when the diagnosis is Paget disease with synchronous underlying in situ or invasive carcinoma NST (duct/ductal).
+        rule = new MphRule(MphConstants.MP_2018_BREAST_GROUP_NAME, "M9") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext  context) {
                 TempRuleResult result = new TempRuleResult();
@@ -108,8 +109,8 @@ public class Mp2018BreastGroup extends MphGroup {
         rule.getNotes().add("The underlying tumor may be either in situ or invasive.");
         _rules.add(rule);
 
-        //Rule M9 Abstract multiple primaries when the diagnosis is Paget disease with synchronous/simultaneous underlying tumor which is NOT duct.
-        rule = new MphRule(MphConstants.MP_2018_BREAST_GROUP_NAME, "M9") {
+        //Rule M10 Abstract multiple primaries when the diagnosis is Paget disease with synchronous/simultaneous underlying tumor which is NOT duct.
+        rule = new MphRule(MphConstants.MP_2018_BREAST_GROUP_NAME, "M10") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext  context) {
                 TempRuleResult result = new TempRuleResult();
@@ -126,64 +127,57 @@ public class Mp2018BreastGroup extends MphGroup {
         rule.getExamples().add("Paget disease of the nipple with underlying lobular carcinoma are multiple primaries.");
         _rules.add(rule); */
 
-
-
-        //Rule M10 - Abstract a single primaryi when a ductal carcinoma occurs after a combination code in the same breast. See the
-        //        following list:
-        //- DCIS following a diagnosis of:
-        //        - DCIS + lobular carcinoma in situ 8522/2 OR
-        //        - DCIS + in situ Paget 8543/2 OR
-        //        - DCIS + Invasive Paget 8543/3 OR
-        //        - DCIS mixed with other in situ 8523/2 (code used for cases diagnosed prior to 1/1/2018)
-        //- Invasive carcinoma NST/duct following a diagnosis of:
-        //        - Invasive duct + invasive lobular 8522/3 OR
-        //        - Invasive duct + invasive Paget 8541/3 OR
-        //        - Invasive duct + other invasive carcinoma 8523/3
-        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_BREAST, "M10") {
+        //Rule M11 - Abstract a single primary when the following occurs in the same breast:
+        //- DCIS (8500/2) before or after a diagnosis of:
+        //        - Any in situ combination code that includes ductal (8522/2, 8543/2)
+        //- Invasive carcinoma NST/duct (8500/3) before or after a diagnosis of:
+        //        - Any invasive combination code that includes ductal (8522/3, 8523/3, 8541/3, 8543/3)
+        //- LCIS (8520/2, 8519/2) before or after a diagnosis of:
+        //        - Any in situ combination code that includes lobular (8522/2, 8524/2)
+        //- Invasive lobular (8520/3) before or after a diagnosis of:
+        //        - Any invasive combination code that includes lobular (8522/3, 8524/3)
+        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_BREAST, "M11") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
                 String icd1 = i1.getIcdCode();
                 String icd2 = i2.getIcdCode();
-                if (GroupUtility.differentCategory(icd1, icd2, Collections.singletonList("8500/2"), Arrays.asList("8522/2", "8543/2", "8543/3", "8523/2"))
-                        || GroupUtility.differentCategory(icd1, icd2, Collections.singletonList("8500/3"), Arrays.asList("8522/3", "8541/3", "8523/3"))) {
-                    int latestDx = GroupUtility.compareDxDate(i1, i2);
-                    if (MphConstants.COMPARE_DX_UNKNOWN == latestDx) { //If impossible to decide which tumor is diagnosed later
-                        result.setPotentialResult(MphUtils.MpResult.SINGLE_PRIMARY);
-                        result.setMessageUnknownDiagnosisDate(this.getStep(), this.getGroupName());
-                    }
-                    else if (MphConstants.COMPARE_DX_EQUAL == latestDx || (MphConstants.COMPARE_DX_FIRST_LATEST == latestDx && "8500".equals(i1.getHistology())) || (
-                            MphConstants.COMPARE_DX_SECOND_LATEST == latestDx && "8500".equals(i2.getHistology())))
-                        result.setFinalResult(MphUtils.MpResult.SINGLE_PRIMARY);
-
-                }
+                List<String> dcis = Collections.singletonList("8500/2");
+                List<String> insituDuctal = Arrays.asList("8522/2", "8543/2");
+                List<String> invasiveCarcinoma = Collections.singletonList("8500/3");
+                List<String> invasiveDuctal = Arrays.asList("8522/3", "8523/3", "8541/3", "8543/3");
+                List<String> lcis = Arrays.asList("8520/2", "8519/2");
+                List<String> insituLobular = Arrays.asList("8522/2", "8524/2");
+                List<String> invasiveLobular = Collections.singletonList("8520/3");
+                List<String> anyInvasiveLobular = Arrays.asList("8522/3", "8524/3");
+                if (GroupUtility.differentCategory(icd1, icd2, dcis, insituDuctal) || GroupUtility.differentCategory(icd1, icd2, invasiveCarcinoma, invasiveDuctal) || GroupUtility.differentCategory(
+                        icd1, icd2, lcis, insituLobular) || GroupUtility.differentCategory(icd1, icd2, invasiveLobular, anyInvasiveLobular))
+                    result.setFinalResult(MphUtils.MpResult.SINGLE_PRIMARY);
                 return result;
             }
         };
-        rule.setQuestion("Are there tumors where:\n" +
-                "- DCIS following a diagnosis of: \n" +
-                "       - DCIS + lobular carcinoma in situ 8522/2 OR\n" +
-                "       - DCIS + in situ Paget 8543/2 OR\n" +
-                "       - DCIS + Invasive Paget 8543/3 OR\n" +
-                "       - DCIS mixed with other in situ 8523/2 (code used for cases diagnosed prior to 1/1/2018)\n" +
-                "- Invasive carcinoma NST/duct following a diagnosis of:\n" +
-                "       - Invasive duct + invasive lobular 8522/3 OR\n" +
-                "       - Invasive duct + invasive Paget 8541/3 OR\n" +
-                "       - Invasive duct + other invasive carcinoma 8523/3?");
-        rule.setReason("The following conditions are a single primary:\n" +
-                "- DCIS following a diagnosis of: \n" +
-                "       - DCIS + lobular carcinoma in situ 8522/2 OR\n" +
-                "       - DCIS + in situ Paget 8543/2 OR\n" +
-                "       - DCIS + Invasive Paget 8543/3 OR\n" +
-                "       - DCIS mixed with other in situ 8523/2 (code used for cases diagnosed prior to 1/1/2018)\n" +
-                "- Invasive carcinoma NST/duct following a diagnosis of:\n" +
-                "       - Invasive duct + invasive lobular 8522/3 OR\n" +
-                "       - Invasive duct + invasive Paget 8541/3 OR\n" +
-                "       - Invasive duct + other invasive carcinoma 8523/3");
+        rule.setQuestion("Does the following occur in the same breast?\n" +
+                "- DCIS before or after a diagnosis of:\n" +
+                "       - Any in situ combination code that includes ductal\n" +
+                "- Invasive carcinoma NST/duct before or after a diagnosis of:\n" +
+                "       - Any invasive combination code that includes ductal\n" +
+                "- LCIS before or after a diagnosis of:\n" +
+                "       - Any in situ combination code that includes lobular\n" +
+                "- Invasive lobular before or after a diagnosis of:\n" +
+                "       - Any invasive combination code that includes lobular");
+        rule.setReason("Abstract a single primary when the following occurs in the same breast:\n" +
+                "- DCIS before or after a diagnosis of:\n" +
+                "       - Any in situ combination code that includes ductal\n" +
+                "- Invasive carcinoma NST/duct before or after a diagnosis of:\n" +
+                "       - Any invasive combination code that includes ductal\n" +
+                "- LCIS before or after a diagnosis of:\n" +
+                "       - Any in situ combination code that includes lobular\n" +
+                "- Invasive lobular before or after a diagnosis of:\n" +
+                "       - Any invasive combination code that includes lobular");
         _rules.add(rule);
 
-        // Rule M11 AAbstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 2 of Table 3 in the Site-group Instructions. Timing is irrelevant.
-        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_BREAST, "M11") {
+        // Rule M12 AAbstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 2 of Table 3 in the Site-group Instructions. Timing is irrelevant.
+        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_BREAST, "M12") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
@@ -207,8 +201,8 @@ public class Mp2018BreastGroup extends MphGroup {
                 "  - Different NOS: Encapsulated papillary carcinoma 8504/2 is a subtype/variant of in situ papillary carcinoma 8503/2.  Pleomorphic lobular carcinoma in situ 8519/2 is a subtype/variant of lobular carcinoma in situ 8520/2. They are distinctly different histologies. Abstract multiple primaries.");
         _rules.add(rule);
 
-        // Rule M12 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 3 in the Site-group Instructions.
-        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_BREAST, "M12") {
+        // Rule M13 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 3 in the Site-group Instructions.
+        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_BREAST, "M13") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
@@ -238,8 +232,8 @@ public class Mp2018BreastGroup extends MphGroup {
         rule.getNotes().add("  - A NOS (column 1/column 2) and the other is a subtype/variant of that NOS (column 3)");
         _rules.add(rule);
 
-        // Rule M13 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 3 in the Site-group Instructions or a combination code in Table 2 and a code from Table 3
-        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_BREAST, "M13") {
+        // Rule M14 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 3 in the Site-group Instructions or a combination code in Table 2 and a code from Table 3
+        rule = new MphRule(MphConstants.SOLID_TUMOR_2018_BREAST, "M14") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
@@ -273,15 +267,15 @@ public class Mp2018BreastGroup extends MphGroup {
         rule.getExamples().add("Paget disease of the nipple with underlying lobular are multiple primaries.  Paget and lobular are on different rows in Table 3.");
         _rules.add(rule);
 
-        // Rule M14 Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor in the same breast.
-        rule = new MpRuleInsituAfterInvasiveSameSide(MphConstants.SOLID_TUMOR_2018_BREAST, "M14");
+        // Rule M15 Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor in the same breast.
+        rule = new MpRuleInsituAfterInvasiveSameSide(MphConstants.SOLID_TUMOR_2018_BREAST, "M15");
         rule.getNotes().add("Once the patient has an invasive tumor, the in situ is recorded as a recurrence for those registrars who collect recurrence data.");
         rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
         rule.getNotes().add("The tumors may be a NOS and a subtype/variant of that NOS.");
         _rules.add(rule);
 
-        // Rule M15 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor in the same breast.
-        rule = new MpRuleInvasiveAfterInsituLessThan60DaysSameSide(MphConstants.SOLID_TUMOR_2018_BREAST, "M15");
+        // Rule M16 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor in the same breast.
+        rule = new MpRuleInvasiveAfterInsituLessThan60DaysSameSide(MphConstants.SOLID_TUMOR_2018_BREAST, "M16");
         rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
         rule.getNotes().add("The tumors may be a NOS and a subtype/variant of that NOS.");
         rule.getNotes().add("When the case has been abstracted, change behavior code on original abstract from /2 to /3.");
@@ -292,8 +286,8 @@ public class Mp2018BreastGroup extends MphGroup {
         rule.getNotes().add("See the COC and SEER manuals for instructions on coding other data items such as Date of Diagnosis, Accession Year and Sequence Number.");
         _rules.add(rule);
 
-        // Rule M16 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor in the same breast.
-        rule = new MpRuleInvasiveAfterInsituGreaterThan60Days(MphConstants.SOLID_TUMOR_2018_BREAST, "M16");
+        // Rule M17 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor in the same breast.
+        rule = new MpRuleInvasiveAfterInsituGreaterThan60Days(MphConstants.SOLID_TUMOR_2018_BREAST, "M17");
         rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
         rule.getNotes().add("Abstract both the invasive and in situ tumors.");
         rule.getNotes().add("Abstract as multiple primaries even if physician states the invasive tumor is disease recurrence or progression.");
@@ -301,8 +295,8 @@ public class Mp2018BreastGroup extends MphGroup {
                 "This rule is based on long-term epidemiologic studies of recurrence intervals. The specialty medical experts (SMEs) reviewed and approved these rules.  Many of the SMEs were also authors, co-authors, or editors of the AJCC Staging Manual.");
         _rules.add(rule);
 
-        // Rule M17 Abstract a single primary when none of the previous rules apply.
-        rule = new MpRuleNoCriteriaSatisfied(MphConstants.SOLID_TUMOR_2018_BREAST, "M17");
+        // Rule M18 Abstract a single primary when none of the previous rules apply.
+        rule = new MpRuleNoCriteriaSatisfied(MphConstants.SOLID_TUMOR_2018_BREAST, "M18");
         rule.getNotes().add("Use this rule as a last resort.  Please confirm that you have not overlooked an applicable rule.");
         rule.getExamples().add(
                 "One tumor is invasive carcinoma NST/ductal 8500/3 and a separate non-contiguous tumor in the same breast is DCIS 8500/2.  Abstract a single primary: invasive carcinoma NST/ductal 8500/3.");

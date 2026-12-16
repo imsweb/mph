@@ -23,8 +23,8 @@ public class Mph2021RuleTests {
         String ruleStepToTest;
         int ruleCountToTest;
 
-        // Rule M3 Melanomas in sites with ICD-O-3 topography codes that are different at the second (Cxxx), third (Cxxx) or fourth (C44x) character are multiple primaries. **
-        ruleStepToTest = "M3";
+        // Rule M4 Melanomas in sites with ICD-O-3 topography codes that are different at the second (Cxxx), third (Cxxx) or fourth (C44x) character are multiple primaries. **
+        ruleStepToTest = "M4";
         ruleCountToTest = 1;
         i1.setPrimarySite("C442");
         i1.setHistologyIcdO3("8720");
@@ -52,10 +52,10 @@ public class Mph2021RuleTests {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2021_CUTANEOUS_MELANOMA, output.getGroupName());
-        Assert.assertEquals("M4", output.getStep());
+        Assert.assertEquals("M5", output.getStep());
 
-        // Rule M4 Melanomas with different laterality are multiple primaries. **
-        ruleStepToTest = "M4";
+        // Rule M5 Melanomas with different laterality are multiple primaries. **
+        ruleStepToTest = "M5";
         ruleCountToTest = 2;
         i1.setPrimarySite("C442");
         i1.setHistologyIcdO3("8720");
@@ -102,8 +102,8 @@ public class Mph2021RuleTests {
         Assert.assertTrue(output.getAppliedRules().size() > ruleCountToTest);
 
 
-        // Rule M5 Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 3, Table 2
-        ruleStepToTest = "M5";
+        // Rule M6 Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 3, Table 2
+        ruleStepToTest = "M6";
         ruleCountToTest = 3;
         i1.setPrimarySite("C442");
         i1.setHistologyIcdO3("8744");
@@ -119,9 +119,16 @@ public class Mph2021RuleTests {
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
         Assert.assertTrue(output.getReason().contains("different subtypes"));
         Assert.assertEquals(ruleStepToTest, output.getStep());
+        i2.setHistologyIcdO3("8750");
+        output = _utils.computePrimaries(i1, i2);
+        Assert.assertEquals(MphConstants.SOLID_TUMOR_2021_CUTANEOUS_MELANOMA, output.getGroupName());
+        Assert.assertEquals(MphUtils.MpResult.MULTIPLE_PRIMARIES, output.getResult());
+        Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
+        Assert.assertTrue(output.getReason().contains("different subtypes"));
+        Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M6 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 2
-        ruleStepToTest = "M6";
+        // Rule M7 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 2
+        ruleStepToTest = "M7";
         ruleCountToTest = 4;
         i1.setPrimarySite("C442");
         i2.setPrimarySite("C442");
@@ -140,12 +147,21 @@ public class Mph2021RuleTests {
         Assert.assertEquals(MpResult.SINGLE_PRIMARY, output.getResult());
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
         Assert.assertEquals(ruleStepToTest, output.getStep());
+        i1.setHistologyIcdO3("8750");
+        i2.setHistologyIcdO3("8720");
+        output = _utils.computePrimaries(i1, i2);
+        Assert.assertEquals(MphConstants.SOLID_TUMOR_2021_CUTANEOUS_MELANOMA, output.getGroupName());
+        Assert.assertEquals(MpResult.SINGLE_PRIMARY, output.getResult());
+        Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
+        Assert.assertEquals(ruleStepToTest, output.getStep());
+
         i1.setLaterality("9");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2021_CUTANEOUS_MELANOMA, output.getGroupName());
         Assert.assertEquals(MpResult.QUESTIONABLE, output.getResult());
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
         Assert.assertEquals(ruleStepToTest, output.getStep());
+
 
         i1.setPrimarySite("C440");
         i2.setPrimarySite("C440");
@@ -161,8 +177,8 @@ public class Mph2021RuleTests {
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M7 Melanomas diagnosed more than 60 days apart are multiple primaries. **
-        ruleStepToTest = "M7";
+        // Rule M8 Melanomas diagnosed more than 60 days apart are multiple primaries. **
+        ruleStepToTest = "M8";
         ruleCountToTest = 5;
         i1.setPrimarySite("C442");
         i2.setPrimarySite("C442");
@@ -182,12 +198,12 @@ public class Mph2021RuleTests {
         Assert.assertTrue(output.getReason().contains("Melanomas diagnosed more than 60 days apart are multiple primaries."));
         Assert.assertEquals(ruleStepToTest, output.getStep());
 
-        // Rule M8 Melanomas that do not meet any of the above criteria are abstracted as a single primary. *
+        // Rule M9 Melanomas that do not meet any of the above criteria are abstracted as a single primary. *
         // This rule won't be reached.
 
 
-        // Rule M6 8772/2 is not in the table
-        ruleStepToTest = "M6";
+        // Rule M7 8772/2 is not in the table
+        ruleStepToTest = "M7";
         ruleCountToTest = 4;
         i1.setPrimarySite("C442");
         i2.setPrimarySite("C442");

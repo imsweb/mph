@@ -1,5 +1,9 @@
 ## Multiple Primary and Histology Coding Rules Version History
 
+**Changes in version 1.43**
+
+- Implemented 2027 updates of solid tumor rules.
+
 **Changes in version 1.42**
 
 - Implemented 2026 updates of solid tumor rules.

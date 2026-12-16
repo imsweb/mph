@@ -31,7 +31,7 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
                 "9590-9993, 9140", "0-1", "2018-9999");
 
         // Rule M6 Abstract multiple primaries when a malignant tumor /3 occurs after a non-malignant tumor /0 or /1 AND:
-        // - The patient had a resection of the non-malignant tumor OR
+        // - The patient had a total resection of the non-malignant tumor OR
         // - It is unknown/not documented whether a resection was done
         MphRule rule = new MphRule(MphConstants.SOLID_TUMOR_2018_NON_MALIGNANT_CNS, "M6") {
             @Override
@@ -85,20 +85,20 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
         rule = new MpRuleCNS(MphConstants.SOLID_TUMOR_2018_NON_MALIGNANT_CNS, "M8", false);
         _rules.add(rule);
 
-        // Rule M9 Abstract multiple primaries when separate, non-contiguous tumors are two or more different subtypes/variants in Column 2, Table 6 in the Site-group Instructions. Timing is irrelevant.
+        // Rule M9 Abstract multiple primaries when separate, non-contiguous tumors are two or more different subtypes/variants in Column 2, Table 5 in the Site-group Instructions. Timing is irrelevant.
         rule = new MphRule(MphConstants.SOLID_TUMOR_2018_NON_MALIGNANT_CNS, "M9") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
                 String icd1 = i1.getIcdCode();
                 String icd2 = i2.getIcdCode();
-                if (!i1.getHistology().equals(i2.getHistology()) && MphConstants.NON_MALIGNANT_CNS_2018_TABLE6_SUBTYPES.containsAll(Arrays.asList(icd1, icd2)))
+                if (!i1.getHistology().equals(i2.getHistology()) && MphConstants.NON_MALIGNANT_CNS_2018_TABLE5_SUBTYPES.containsAll(Arrays.asList(icd1, icd2)))
                     result.setFinalResult(MpResult.MULTIPLE_PRIMARIES);
                 return result;
             }
         };
-        rule.setQuestion("Are separate/non-contiguous tumors two or more different subtypes/variants in Column 2, Table 6 in the Site-group Instructions?");
-        rule.setReason("Separate/non-contiguous tumors that are two or more different subtypes/variants in Column 2, Table 6 in the Site-group Instructions are multiple primaries.");
+        rule.setQuestion("Are separate/non-contiguous tumors two or more different subtypes/variants in Column 2, Table 5 in the Site-group Instructions?");
+        rule.setReason("Separate/non-contiguous tumors that are two or more different subtypes/variants in Column 2, Table 5 in the Site-group Instructions are multiple primaries.");
         rule.getNotes().add("The tumors may be subtypes/variants of the same or different NOS histologies.");
         rule.getNotes().add(
                 "  - Same NOS: Atypical meningioma 9539/1 and fibrous meningioma 9532/0 are both subtypes of meningioma NOS 9530 but are distinctly different histologies. Abstract multiple primaries.");
@@ -163,7 +163,7 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
                 "The physician may stage each tumor because staging and determining multiple primaries are done for different reasons. Staging determines which course of treatment would be most effective. Determining multiple primaries is done to stabilize the data for the study of epidemiology (long-term studies done on incidence, mortality, and causation of a disease with the goal of reducing or eliminating that disease).");
         _rules.add(rule);
 
-        // Rule M12 Abstract a single primary when separate/non-contiguous tumors are on the same row in Table 6 in the Site-group Instructions.  Timing is irrelevant.
+        // Rule M12 Abstract a single primary when separate/non-contiguous tumors are on the same row in Table 5 in the Site-group Instructions.  Timing is irrelevant.
         rule = new MphRule(MphConstants.SOLID_TUMOR_2018_NON_MALIGNANT_CNS, "M12") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
@@ -172,12 +172,12 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
                 String icd1 = i1.getIcdCode();
                 String h2 = i2.getHistology();
                 String icd2 = i2.getIcdCode();
-                Map<String, String> i1Table6 = Integer.parseInt(i1.getDateOfDiagnosisYear())
-                        >= 2023 ? MphConstants.NON_MALIGNANT_CNS_2023_TABLE6_ROWS : MphConstants.NON_MALIGNANT_CNS_2018_TABLE6_ROWS;
-                Map<String, String> i2Table6 = Integer.parseInt(i2.getDateOfDiagnosisYear())
-                        >= 2023 ? MphConstants.NON_MALIGNANT_CNS_2023_TABLE6_ROWS : MphConstants.NON_MALIGNANT_CNS_2018_TABLE6_ROWS;
-                String row1 = i1Table6.containsKey(h1) ? i1Table6.get(h1) : i1Table6.get(icd1);
-                String row2 = i2Table6.containsKey(h2) ? i2Table6.get(h2) : i2Table6.get(icd2);
+                Map<String, String> i1Table5 = Integer.parseInt(i1.getDateOfDiagnosisYear())
+                        >= 2023 ? MphConstants.NON_MALIGNANT_CNS_2023_TABLE5_ROWS : MphConstants.NON_MALIGNANT_CNS_2018_TABLE5_ROWS;
+                Map<String, String> i2Table5 = Integer.parseInt(i2.getDateOfDiagnosisYear())
+                        >= 2023 ? MphConstants.NON_MALIGNANT_CNS_2023_TABLE5_ROWS : MphConstants.NON_MALIGNANT_CNS_2018_TABLE5_ROWS;
+                String row1 = i1Table5.containsKey(h1) ? i1Table5.get(h1) : i1Table5.get(icd1);
+                String row2 = i2Table5.containsKey(h2) ? i2Table5.get(h2) : i2Table5.get(icd2);
                 if (!GroupUtility.sameHistologies(icd1, icd2) && (row1 == null || row2 == null)) {
                     result.setFinalResult(MpResult.QUESTIONABLE);
                     result.setMessageNotInTable(this.getStep(), this.getGroupName(), row1, row2, icd1, icd2);
@@ -200,8 +200,8 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are separate/non-contiguous tumors on the same rows in Table 6 in the Site-group Instructions?");
-        rule.setReason("Separate/non-contiguous tumors on the same row in Table 6 in the Site-group Instructions are a single primary.");
+        rule.setQuestion("Are separate/non-contiguous tumors on the same rows in Table 5 in the Site-group Instructions?");
+        rule.setReason("Separate/non-contiguous tumors on the same row in Table 5 in the Site-group Instructions are a single primary.");
         rule.getNotes().add("The same row means the tumors are:");
         rule.getNotes().add("  - The same histology (same four-digit ICD-O code) OR");
         rule.getNotes().add("  - One is the preferred term (column 1) and the other is a synonym for the preferred term (column 2) OR");
@@ -235,7 +235,7 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
         rule.getNotes().add("Low-grade glioma is considered an umbrella term or non-specific diagnosis, primarily seen on radiographic reports such as CT scans and MRIs. Often the patient is actively followed with scans and surgical intervention delayed or not recommended that would provide a definitive histology type. A diagnosis of low-grade glioma is not recommended and may be used when the diagnosis is based on imaging and/or additional tests were inconclusive.");
         _rules.add(rule);
 
-        // Rule M14 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 6 in the Site-group Instructions. Timing is irrelevant.
+        // Rule M14 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 5 in the Site-group Instructions. Timing is irrelevant.
         rule = new MphRule(MphConstants.SOLID_TUMOR_2018_NON_MALIGNANT_CNS, "M14") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
@@ -247,12 +247,12 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
                 //If they are same code, no need to check if they are in different rows.
                 if (GroupUtility.sameHistologies(icd1, icd2))
                     return result;
-                Map<String, String> i1Table6 = Integer.parseInt(i1.getDateOfDiagnosisYear())
-                        >= 2023 ? MphConstants.NON_MALIGNANT_CNS_2023_TABLE6_ROWS : MphConstants.NON_MALIGNANT_CNS_2018_TABLE6_ROWS;
-                Map<String, String> i2Table6 = Integer.parseInt(i2.getDateOfDiagnosisYear())
-                        >= 2023 ? MphConstants.NON_MALIGNANT_CNS_2023_TABLE6_ROWS : MphConstants.NON_MALIGNANT_CNS_2018_TABLE6_ROWS;
-                String row1 = i1Table6.containsKey(h1) ? i1Table6.get(h1) : i1Table6.get(icd1);
-                String row2 = i2Table6.containsKey(h2) ? i2Table6.get(h2) : i2Table6.get(icd2);
+                Map<String, String> i1Table5 = Integer.parseInt(i1.getDateOfDiagnosisYear())
+                        >= 2023 ? MphConstants.NON_MALIGNANT_CNS_2023_TABLE5_ROWS : MphConstants.NON_MALIGNANT_CNS_2018_TABLE5_ROWS;
+                Map<String, String> i2Table5 = Integer.parseInt(i2.getDateOfDiagnosisYear())
+                        >= 2023 ? MphConstants.NON_MALIGNANT_CNS_2023_TABLE5_ROWS : MphConstants.NON_MALIGNANT_CNS_2018_TABLE5_ROWS;
+                String row1 = i1Table5.containsKey(h1) ? i1Table5.get(h1) : i1Table5.get(icd1);
+                String row2 = i2Table5.containsKey(h2) ? i2Table5.get(h2) : i2Table5.get(icd2);
                 if (row1 == null || row2 == null) {
                     result.setFinalResult(MpResult.QUESTIONABLE);
                     result.setMessageNotInTable(this.getStep(), this.getGroupName(), row1, row2, icd1, icd2);
@@ -267,8 +267,8 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are separate/non-contiguous tumors on different rows in Table 6 in the Site-group Instructions?");
-        rule.setReason("Separate/non-contiguous tumors on different rows in Table 6 in the Site-group Instructions are multiple primaries.");
+        rule.setQuestion("Are separate/non-contiguous tumors on different rows in Table 5 in the Site-group Instructions?");
+        rule.setReason("Separate/non-contiguous tumors on different rows in Table 5 in the Site-group Instructions are multiple primaries.");
         rule.getNotes().add("Each row in the table is a distinctly different histology.");
         _rules.add(rule);
 

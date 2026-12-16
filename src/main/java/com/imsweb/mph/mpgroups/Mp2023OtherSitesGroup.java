@@ -35,8 +35,8 @@ public class Mp2023OtherSitesGroup extends MphGroup {
     public Mp2023OtherSitesGroup() {
         super(MphConstants.STR_2023_AND_LATER_OTHER_SITES, MphConstants.SOLID_TUMOR_2023_OTHER_SITES, null, null, null, "9590-9993", "2-3,6", "2023-9999");
 
-        //M3- Acinar Adenocarcinoma (8140) of the prostate is always a single primary. (C619, 8140)
-        MphRule rule = new MphRule(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M3") {
+        //M4- Acinar Adenocarcinoma (8140) of the prostate is always a single primary. (C619, 8140)
+        MphRule rule = new MphRule(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M4") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
@@ -59,59 +59,69 @@ public class Mp2023OtherSitesGroup extends MphGroup {
         rule.getNotes().add("The rule applies to multiple occurrences of acinar adenocarcinoma of prostate and/or subtype variants of acinar adenocarcinoma of prostate listed in Table 3.");
         _rules.add(rule);
 
-        //M4 - Abstract multiple primaries when the patient has a subsequent small cell carcinoma of the prostate more than 1 year following a diagnosis of acinar adenocarcinoma and/or subtype/variant of acinar adenocarcinoma of prostate (Table 3).
-        rule = new MphRule(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M4") {
+        //M5 - Abstract a single primary when a patient with a previous diagnosis of acinar adenocarcinoma (or a subtype variant of
+        //8140/3) of the prostate that was treated with radiation and/or androgen deprivation therapy (ADT, a form of hormonal
+        //therapy) has a subsequent diagnosis within the prostate of:
+        //- Adenocarcinoma with neuroendocrine differentiation (8574/3)
+        //- Adenosquamous carcinoma (8560/3)
+        //- Small cell carcinoma (8041/3)
+        //- Squamous cell carcinoma (8070/3)
+        //Note 1: Per consultation with a male genital and urinary subject matter expert pathologist, these tumors should be considered
+        //treatment-related and not a new primary.
+        //Note 2: Do not update the histology.
+        //Example: Patient diagnosed with prostate adenocarcinoma in 2020 and was treated with radiation and hormone therapy. No
+        //documented disease on follow-up. In 2026, patient underwent prostatectomy which showed small cell carcinoma. This
+        //is a single primary (recurrence); do not update the histology.
+        rule = new MphRule(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M5") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
-                String smallCellCarcinoma = "8041/3";
-                List<String> adenocarcinoma = Arrays.asList("8140/2", "8140/3", "8201/3", "8260/3", "8230/3", "8500/3", "8572/3", "8574/3", "8480/3", "8490/3");
-                String site1 = i1.getPrimarySite();
-                String site2 = i2.getPrimarySite();
+                String acinarCode = "8140/3";
+                List<String> otherCodes = Arrays.asList("8574/3", "8560/3", "8041/3", "8070/3");
+
                 String icd1 = i1.getIcdCode();
                 String icd2 = i2.getIcdCode();
-                if (MphConstants.PROSTATE.equals(site1) && MphConstants.PROSTATE.equals(site2) && GroupUtility.differentCategory(icd1, icd2, Collections.singletonList(smallCellCarcinoma),
-                        adenocarcinoma)) {
+
+                if (MphConstants.PROSTATE.equals(i1.getPrimarySite())
+                        && MphConstants.PROSTATE.equals(i2.getPrimarySite())
+                        && GroupUtility.differentCategory(icd1, icd2, Collections.singletonList(acinarCode), otherCodes)) {
                     int laterDx = GroupUtility.compareDxDate(i1, i2);
-                    if (MphConstants.COMPARE_DX_UNKNOWN == laterDx) {
-                        result.setPotentialResult(MpResult.MULTIPLE_PRIMARIES);
-                        result.setMessageUnknownDiagnosisDate(this.getStep(), this.getGroupName());
+                    boolean acinarDiagnosedFirst =
+                            (acinarCode.equals(icd1) && laterDx == MphConstants.COMPARE_DX_SECOND_LATEST)
+                                    || (acinarCode.equals(icd2) && laterDx == MphConstants.COMPARE_DX_FIRST_LATEST);
+
+                    if (acinarDiagnosedFirst || laterDx == MphConstants.COMPARE_DX_UNKNOWN) {
+                        result.setMessage("Treatment information is unavailable to evaluate rule " + this.getStep() + ".");
+                        result.setFinalResult(MpResult.QUESTIONABLE);
                     }
-                    else if ((MphConstants.COMPARE_DX_FIRST_LATEST == laterDx && smallCellCarcinoma.equals(icd1)) || (MphConstants.COMPARE_DX_SECOND_LATEST == laterDx && smallCellCarcinoma.equals(
-                            icd2)))
-                        result.setFinalResult(MpResult.MULTIPLE_PRIMARIES);
                 }
+
                 return result;
             }
         };
+
         rule.setQuestion(
-                "Does the patient have a subsequent small cell carcinoma of the prostate more than 1 year following a diagnosis of acinar adenocarcinoma and/or subtype/variant of acinar adenocarcinoma of prostate (Table 3)?");
+                "Was the patient's prostate acinar adenocarcinoma (8140/3) treated with radiation and/or "
+                        + "androgen deprivation therapy before a subsequent diagnosis in the prostate of adenocarcinoma "
+                        + "with neuroendocrine differentiation (8574/3), adenosquamous carcinoma (8560/3), "
+                        + "small cell carcinoma (8041/3), or squamous cell carcinoma (8070/3)?");
         rule.setReason(
-                "Abstract multiple primaries when the patient has a subsequent small cell carcinoma of the prostate more than 1 year following a diagnosis of acinar adenocarcinoma and/or subtype/variant of acinar adenocarcinoma of prostate (Table 3).");
-        rule.getNotes().add("Small cell carcinoma (SmCC) of the prostate is rare and accounts for less than 1% of prostate cancers.");
-        rule.getNotes().add("50% of SmCC of the prostate cases present as a de novo malignancy");
-        rule.getNotes().add("SmCC of the prostate often occurs following androgen deprivation treatment (ADVT) and/or radiation therapy for acinar adenocarcinoma");
-        rule.getNotes().add("SmCC of the prostate are aggressive with poor clinical outcomes and survival.");
+                "Abstract a single primary when one of the listed carcinomas is diagnosed in the prostate "
+                        + "after treatment of the prior prostate acinar adenocarcinoma with radiation and/or "
+                        + "androgen deprivation therapy.");
+        rule.getNotes().add("These tumors are considered treatment-related.");
+        rule.getNotes().add("Do not update the histology.");
+        rule.getExamples().add("Patient diagnosed with prostate adenocarcinoma in 2020 and was treated with radiation and hormone therapy. No \n"
+                + "documented disease on follow-up. In 2026, patient underwent prostatectomy which showed small cell carcinoma. This \n"
+                + "is a single primary (recurrence); do not update the histology.");
         _rules.add(rule);
 
-        //M5- Retinoblastoma is always a single primary (unilateral or bilateral). (9510, 9511, 9512, 9513)
-        rule = new MpRuleRetinoblastoma(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M5");
+        //M6- Retinoblastoma is always a single primary (unilateral or bilateral). (9510, 9511, 9512, 9513)
+        rule = new MpRuleRetinoblastoma(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M6");
         _rules.add(rule);
 
-        //M6- Kaposi sarcoma (any site or sites) is always a single primary.
-        rule = new MpRuleKaposiSarcoma(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M6");
-        _rules.add(rule);
-
-        //M7- Follicular and papillary tumors in the thyroid within 60 days of diagnosis are a single primary.
-        Set<String> follicularAndPapillary = new HashSet<>(MphConstants.FOLLICULAR);
-        follicularAndPapillary.addAll(MphConstants.PAPILLARY);
-        rule = new MpRuleThyroidFollicularPapillary(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M7", follicularAndPapillary);
-        rule.setQuestion("Are there follicular and papillary tumors of the thyroid within 60 days of diagnosis?");
-        rule.setReason("Abstract a single primary when follicular and papillary tumors in the thyroid are diagnosed within 60 days and tumors are: \n"
-                + "Papillary thyroid carcinoma, NOS and follicular carcinoma, NOS OR\n"
-                + "Papillary carcinoma, follicular variant and papillary thyroid carcinoma OR\n"
-                + "Papillary carcinoma, follicular variant and follicular carcinoma OR\n"
-                + "Any papillary thyroid carcinoma subtype/variant and any follicular subtype/variant listed in Column 2, Table 12.");
+        //M7- Kaposi sarcoma (any site or sites) is always a single primary.
+        rule = new MpRuleKaposiSarcoma(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M7");
         _rules.add(rule);
 
         //M8- Abstract multiple primaries when separate/non-contiguous tumors are anaplastic carcinoma and any other histologies in the thyroid.

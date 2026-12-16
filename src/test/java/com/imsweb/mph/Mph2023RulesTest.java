@@ -17,7 +17,7 @@ public class Mph2023RulesTest {
         MphInput i1 = new MphInput(), i2 = new MphInput();
         MphOutput output;
 
-        //M3- Adenocarcinoma of the prostate is always a single primary. (8140)
+        //M4- Adenocarcinoma of the prostate is always a single primary. (8140)
         i1.setPrimarySite("C619");
         i2.setPrimarySite("C619");
         i1.setHistologyIcdO3("8140");
@@ -30,32 +30,50 @@ public class Mph2023RulesTest {
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MphConstants.STR_2023_AND_LATER_OTHER_SITES, output.getGroupId());
         Assert.assertEquals(MphUtils.MpResult.SINGLE_PRIMARY, output.getResult());
-        Assert.assertEquals("M3", output.getStep());
-
-        //M4 Abstract multiple primaries when the patient has a subsequent small cell carcinoma of the prostate more than 1 year following a diagnosis of acinar adenocarcinoma and/or subtype/variant of acinar adenocarcinoma of prostate (Table 3).
-        i1.setDateOfDiagnosisYear("2019");
-        i2.setHistologyIcdO3("8041");
-        i2.setBehaviorIcdO3("3");
-        output = _utils.computePrimaries(i1, i2);
-        Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
-        Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
         Assert.assertEquals("M4", output.getStep());
 
-        //Questionable at M4 if not sure year apart
+        //M5 - Abstract a single primary when a patient with a previous diagnosis of acinar adenocarcinoma (or a subtype variant of
+        //8140/3) of the prostate that was treated with radiation and/or androgen deprivation therapy (ADT, a form of hormonal
+        //therapy) has a subsequent diagnosis within the prostate of:
+        //- Adenocarcinoma with neuroendocrine differentiation (8574/3)
+        //- Adenosquamous carcinoma (8560/3)
+        //- Small cell carcinoma (8041/3)
+        //- Squamous cell carcinoma (8070/3)
+        i1.setPrimarySite("C619");
+        i2.setPrimarySite("C619");
+        i1.setHistologyIcdO3("8140");
+        i2.setHistologyIcdO3("8041");
+        i1.setBehaviorIcdO3("3");
+        i2.setBehaviorIcdO3("3");
         i1.setDateOfDiagnosisYear("2023");
+        i2.setDateOfDiagnosisYear("2026");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
-        Assert.assertNotEquals("M4", output.getStep());
+        //No treatment information
+        Assert.assertEquals(MpResult.QUESTIONABLE, output.getResult());
+        Assert.assertEquals("M5", output.getStep());
+        i1.setDateOfDiagnosisYear("2023");
+        i2.setDateOfDiagnosisYear("2023");
+        output = _utils.computePrimaries(i1, i2);
+        //No treatment information
+        Assert.assertEquals(MpResult.QUESTIONABLE, output.getResult());
+        Assert.assertEquals("M5", output.getStep());
+        //acinar adenocarcinoma happened after Small cell carcinoma, continue
+        i1.setDateOfDiagnosisYear("2024");
+        i2.setDateOfDiagnosisYear("2023");
+        output = _utils.computePrimaries(i1, i2);
+        Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
+        Assert.assertNotEquals("M5", output.getStep());
 
-        //M5- Retinoblastoma is always a single primary (unilateral or bilateral). (9510, 9511, 9512, 9513)
+        //M6- Retinoblastoma is always a single primary (unilateral or bilateral). (9510, 9511, 9512, 9513)
         i1.setHistologyIcdO3("9510");
         i2.setHistologyIcdO3("9513");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.SINGLE_PRIMARY, output.getResult());
-        Assert.assertEquals("M5", output.getStep());
+        Assert.assertEquals("M6", output.getStep());
 
-        //M6- Kaposi sarcoma (any site or sites) is always a single primary.
+        //M7- Kaposi sarcoma (any site or sites) is always a single primary.
         i1.setPrimarySite("C400");
         i2.setPrimarySite("C619");
         i1.setHistologyIcdO3("9140");
@@ -65,29 +83,20 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.SINGLE_PRIMARY, output.getResult());
-        Assert.assertEquals("M6", output.getStep());
+        Assert.assertEquals("M7", output.getStep());
         Assert.assertTrue(output.getReason().contains("Kaposi sarcoma"));
 
-        //M7- Follicular and papillary tumors in the thyroid within 60 days of diagnosis are a single primary. (C739, 8340)
+        //M8 Abstract multiple primaries when separate/non-contiguous tumors are anaplastic carcinoma and any other histologies in the thyroid.
         i1.setPrimarySite(MphConstants.THYROID);
         i2.setPrimarySite(MphConstants.THYROID);
-        i1.setHistologyIcdO3("8340");
-        i2.setHistologyIcdO3("8340");
+        i1.setHistologyIcdO3("8021");
+        i2.setHistologyIcdO3("8343");
         i1.setBehaviorIcdO3("3");
         i2.setBehaviorIcdO3("3");
         i1.setDateOfDiagnosisYear("2023");
         i2.setDateOfDiagnosisYear("2023");
         i1.setDateOfDiagnosisMonth("01");
-        i2.setDateOfDiagnosisMonth("02"); // within 60 days definitely
-        output = _utils.computePrimaries(i1, i2);
-        Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
-        Assert.assertEquals(MpResult.SINGLE_PRIMARY, output.getResult());
-        Assert.assertEquals("M7", output.getStep());
-        Assert.assertTrue(output.getReason().contains("thyroid"));
-
-        //M8 Abstract multiple primaries when separate/non-contiguous tumors are anaplastic carcinoma and any other histologies in the thyroid.
-        i1.setHistologyIcdO3("8021");
-        i2.setHistologyIcdO3("8343");
+        i2.setDateOfDiagnosisMonth("02");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
@@ -95,6 +104,7 @@ public class Mph2023RulesTest {
         Assert.assertTrue(output.getReason().contains("anaplastic"));
 
         //M9- Bilateral epithelial tumors (8000-8799) of the ovary within 60 days are a single primary. Ovary = C569
+        String resultStep = "M9";
         i1.setPrimarySite(MphConstants.OVARY);
         i2.setPrimarySite(MphConstants.OVARY);
         i1.setHistologyIcdO3("8001");
@@ -102,20 +112,20 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.SINGLE_PRIMARY, output.getResult());
-        Assert.assertEquals("M9", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         Assert.assertTrue(output.getReason().contains("ovary"));
         i1.setHistologyIcdO3("8441");
         i2.setHistologyIcdO3("8460");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.SINGLE_PRIMARY, output.getResult());
-        Assert.assertEquals("M9", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         Assert.assertTrue(output.getReason().contains("ovary"));
         i1.setHistologyIcdO3("8441");
         i2.setHistologyIcdO3("8044");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
-        Assert.assertNotEquals("M9", output.getStep());
+        Assert.assertNotEquals(resultStep, output.getStep());
         i1.setHistologyIcdO3("8140");
         i1.setLaterality("1");
         i2.setHistologyIcdO3("8380");
@@ -123,7 +133,7 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.SINGLE_PRIMARY, output.getResult());
-        Assert.assertEquals("M9", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         i1.setHistologyIcdO3("8140");
         i1.setLaterality("1");
         i2.setHistologyIcdO3("8380");
@@ -131,7 +141,7 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.SINGLE_PRIMARY, output.getResult());
-        Assert.assertEquals("M9", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         i1.setHistologyIcdO3("8480");
         i1.setLaterality("1");
         i2.setHistologyIcdO3("8380");
@@ -159,6 +169,7 @@ public class Mph2023RulesTest {
         Assert.assertEquals("M17", output.getStep());
 
         // M10 - Tumors on both sides (right and left) of a site listed in Table 1 are multiple primaries.
+        resultStep = "M10";
         i1.setPrimarySite("C622");
         i2.setPrimarySite("C629");
         i1.setHistologyIcdO3("8001");
@@ -168,14 +179,14 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M10", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         Assert.assertTrue(output.getReason().contains("both sides"));
         i1.setPrimarySite("C740");
         i2.setPrimarySite("C749");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M10", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         Assert.assertTrue(output.getReason().contains("both sides"));
 
         //C413 and C414 removed from the paired sites list
@@ -195,7 +206,7 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M10", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         Assert.assertTrue(output.getReason().contains("both sides"));
 
         //M11 - Adenocarcinoma in adenomatous polyposis coli (familial polyposis) with one or more in situ or malignant polyps is a single primary.
@@ -241,6 +252,7 @@ public class Mph2023RulesTest {
         Assert.assertTrue(output.getReason().contains("topography"));
 
         //M14 - Tumors with ICD-O-3 topography codes that differ only at the fourth character (Cxx?) and are in any one of the following primary sites are multiple primaries. ** Anus and anal canal (C21_) Bones, joints, and articular cartilage (C40_- C41_) Peripheral nerves and autonomic nervous system (C47_) Connective subcutaneous and other soft tissues (C49_) Skin (C44_)
+        resultStep = "M14";
         i1.setPrimarySite("C401");
         i2.setPrimarySite("C402");
         i1.setHistologyIcdO3("8140");
@@ -250,15 +262,15 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M14", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         Assert.assertTrue(output.getReason().contains("topography"));
         i2.setPrimarySite("C401"); // not differ at the 4th character
         output = _utils.computePrimaries(i1, i2);
-        Assert.assertNotEquals("M14", output.getStep());
+        Assert.assertNotEquals(resultStep, output.getStep());
         i1.setPrimarySite("C461");
         i2.setPrimarySite("C462"); // not in the above list
         output = _utils.computePrimaries(i1, i2);
-        Assert.assertNotEquals("M14", output.getStep());
+        Assert.assertNotEquals(resultStep, output.getStep());
 
         //M15 - A frank in situ or malignant adenocarcinoma and an in situ or malignant tumor in a polyp are a single primary.
         i1.setHistologyIcdO3("8220"); //polyp
@@ -278,6 +290,7 @@ public class Mph2023RulesTest {
         Assert.assertTrue(output.getReason().contains("polyps"));
 
         //M17 - Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 3, Table 3-21
+        resultStep = "M17";
         i1.setPrimarySite("C619");
         i2.setPrimarySite("C619");
         i1.setHistologyIcdO3("8490");
@@ -291,7 +304,7 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M17", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         Assert.assertTrue(output.getReason().contains("subtypes"));
         //Table 22
         i1.setPrimarySite("C379");
@@ -303,7 +316,7 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M17", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         Assert.assertTrue(output.getReason().contains("subtypes"));
         //Table 23
         i1.setPrimarySite("C608");
@@ -315,7 +328,7 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M17", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         Assert.assertTrue(output.getReason().contains("subtypes"));
         //Table 19
         i1.setPrimarySite("C519");
@@ -325,14 +338,14 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M17", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         Assert.assertTrue(output.getReason().contains("subtypes"));
         i2.setHistologyIcdO3("8077");
         i2.setBehaviorIcdO3("2");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M17", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         Assert.assertTrue(output.getReason().contains("subtypes"));
 
         //M18 -Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 3-21.
@@ -400,6 +413,7 @@ public class Mph2023RulesTest {
         Assert.assertEquals("M18", output.getStep());
 
         //M19 - Abstract multiple primaries when separate/non-contiguous tumors are on multiple rows in Table 2-21.
+        resultStep = "M19";
         i1.setPrimarySite("C490");
         i2.setPrimarySite("C490");
         i1.setHistologyIcdO3("8890");
@@ -407,7 +421,7 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M19", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
 
         i1.setPrimarySite("C384");
         i2.setPrimarySite("C384");
@@ -420,7 +434,7 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M19", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
 
         //8720 added to table 5
         i1.setPrimarySite("C150");
@@ -434,47 +448,47 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M19", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         //8720 added to table 8
         i1.setPrimarySite("C211");
         i2.setPrimarySite("C211");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M19", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         //8720 added to table 18
         i1.setPrimarySite("C529");
         i2.setPrimarySite("C529");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M19", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         //8720/3 added to table 23 & C630 added to table 23
         i1.setPrimarySite("C630");
         i2.setPrimarySite("C630");
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M19", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         //8720 added to table 19
         i1.setPrimarySite("C519");
         i2.setPrimarySite("C519");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M19", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         //8071, 8072, 8077/2 added as subtypes of 8070
         i1.setHistologyIcdO3("8071");
         i2.setHistologyIcdO3("8720");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M19", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         i1.setHistologyIcdO3("8072");
         i2.setHistologyIcdO3("8720");
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M19", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
         //8077/2 only
         i1.setHistologyIcdO3("8077");
         i2.setHistologyIcdO3("8720");
@@ -485,7 +499,7 @@ public class Mph2023RulesTest {
         output = _utils.computePrimaries(i1, i2);
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.MULTIPLE_PRIMARIES, output.getResult());
-        Assert.assertEquals("M19", output.getStep());
+        Assert.assertEquals(resultStep, output.getStep());
 
         //M20 - An invasive tumor following an in situ tumor more than 60 days after diagnosis is a multiple primary.
         i1.setPrimarySite("C384");

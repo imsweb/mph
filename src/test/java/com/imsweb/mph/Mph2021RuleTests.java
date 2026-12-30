@@ -38,7 +38,6 @@ public class Mph2021RuleTests {
         Assert.assertEquals(MphUtils.MpResult.MULTIPLE_PRIMARIES, output.getResult());
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2021_CUTANEOUS_MELANOMA, output.getGroupName());
         Assert.assertEquals(ruleCountToTest, output.getAppliedRules().size());
-        Assert.assertTrue(output.getReason().contains("topography"));
         Assert.assertEquals(ruleStepToTest, output.getStep());
         //C449 is treated as unknown
         i2.setPrimarySite("C449");

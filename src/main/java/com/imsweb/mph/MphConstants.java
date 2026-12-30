@@ -577,14 +577,14 @@ public final class MphConstants {
         content.put("8013/3", "8013/3"); //Large cell neuroendocrine carcinoma/tumor
         content.put("8041/3", "8041/3"); //Small cell neuroendocrine carcinoma
         content.put("8249/3", "8249/3"); //Neuroendocrine tumor, grade 2 8249 (/3)
-        content.put("8316", "8316"); //Acquired cystic disease-associated renal cell carcinoma/tubulocystic renal cell carcinoma
-        content.put("8317", "8317"); //Chromophobe renal cell carcinoma (ChRCC)
+        content.put("8316/3", "8316/3"); //Acquired cystic disease-associated renal cell carcinoma/tubulocystic renal cell carcinoma
+        content.put("8317/3", "8317/3"); //Chromophobe renal cell carcinoma (ChRCC)
         content.put("8323/3", "8323/3"); //Clear cell papillary renal cell carcinoma
-        content.put("8310", "8310"); //Clear cell renal cell carcinoma (ccRCC)
-        content.put("8319", "8319"); //Collecting duct carcinoma
-        content.put("8311", "8311"); //Hereditary leiomyomatosis and renal cell carcinomaassociated renal cell carcinoma
-        content.put("8480", "8480"); //Mucinous tubular and spindle cell carcinoma
-        content.put("8260", "8260"); //Papillary renal cell carcinoma
+        content.put("8310/3", "8310/3"); //Clear cell renal cell carcinoma (ccRCC)
+        content.put("8319/3", "8319/3"); //Collecting duct carcinoma
+        content.put("8311/3", "8311/3"); //Hereditary leiomyomatosis and renal cell carcinomaassociated renal cell carcinoma
+        content.put("8480/3", "8480/3"); //Mucinous tubular and spindle cell carcinoma
+        content.put("8260/3", "8260/3"); //Papillary renal cell carcinoma
         content.put("9120/3", "9120/3"); // Angiosarcoma
         content.put("8964/3", "8964/3"); // Clear cell sarcoma/bone-metastasizing renal tumor of childhood
         content.put("8890/3", "8890/3"); // Leiomyosarcoma/renal vein leiomyosarcoma
@@ -603,23 +603,23 @@ public final class MphConstants {
 
     static {
         Map<String, String> content = new HashMap<>();
-        content.put("8510", "8510"); // Medullary carcinoma 8510
-        content.put("8960", "8960"); // Nephroblastoma 8960
+        content.put("8510/3", "8510/3"); // Medullary carcinoma 8510
+        content.put("8960/3", "8960/3"); // Nephroblastoma 8960
         content.put("8246/3", "8246/3"); // Neuroendocrine carcinoma 8246 (/3)
         content.put("8013/3", "8246/3"); // Neuroendocrine carcinoma 8246 (/3)
         content.put("8041/3", "8246/3"); // Neuroendocrine carcinoma 8246 (/3)
         content.put("8240/3", "8240/3"); // Neuroendocrine tumor (NET) 8240
         content.put("8249/3", "8240/3"); // Neuroendocrine tumor (NET) 8240
         content.put("8693/3", "8693/3"); // Paraganglioma 8700/3
-        content.put("8312", "8312"); // Renal cell carcinoma NOS 8312
-        content.put("8316", "8312"); // Renal cell carcinoma NOS 8312
-        content.put("8317", "8312"); // Renal cell carcinoma NOS 8312
-        content.put("8323/3", "8312"); // Renal cell carcinoma NOS 8312
-        content.put("8310", "8312"); // Renal cell carcinoma NOS 8312
-        content.put("8319", "8312"); // Renal cell carcinoma NOS 8312
-        content.put("8311", "8312"); // Renal cell carcinoma NOS 8312
-        content.put("8480", "8312"); // Renal cell carcinoma NOS 8312
-        content.put("8260", "8312"); // Renal cell carcinoma NOS 8312
+        content.put("8312/3", "8312/3"); // Renal cell carcinoma NOS 8312
+        content.put("8316/3", "8312/3"); // Renal cell carcinoma NOS 8312
+        content.put("8317/3", "8312/3"); // Renal cell carcinoma NOS 8312
+        content.put("8323/3", "8312/3"); // Renal cell carcinoma NOS 8312
+        content.put("8310/3", "8312/3"); // Renal cell carcinoma NOS 8312
+        content.put("8319/3", "8312/3"); // Renal cell carcinoma NOS 8312
+        content.put("8311/3", "8312/3"); // Renal cell carcinoma NOS 8312
+        content.put("8480/3", "8312/3"); // Renal cell carcinoma NOS 8312
+        content.put("8260/3", "8312/3"); // Renal cell carcinoma NOS 8312
         content.put("8800/3", "8800/3"); // Sarcoma 8800/3
         content.put("9120/3", "8800/3"); // Sarcoma 8800/3
         content.put("8964/3", "8800/3"); // Sarcoma 8800/3
@@ -902,6 +902,7 @@ public final class MphConstants {
         content.put("8900/0", "8900/0"); // Rhabdomyoma 8900/0
         content.put("9560/0", "9560/0"); // Schwannoma 9560/0
         content.put("9560/1", "9560/0"); // Schwannoma 9560/0
+        content.put("8815/1", "8815/1"); // Solitary fibrous tumor Grade 1
         content.put("8290/0", "8290/0"); // Spindle cell oncocytoma 8290/0
         content.put("9384/1", "9384/1"); // Subependymal giant cell astrocytoma 9384/1
         content.put("9383/1", "9383/1"); // Subependymoma 9383/1

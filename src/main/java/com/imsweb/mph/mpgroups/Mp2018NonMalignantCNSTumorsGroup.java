@@ -24,13 +24,13 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
 
     // Non-Malignant CNS Multiple Primary Rules
     // C700, C701, C709, C710-C719, C720-C725, C728, C729, C751-C753
-    // (Excludes lymphoma and leukemia M9590 – M9992 and Kaposi sarcoma M9140)
+    // (Excludes lymphoma and leukemia M9590 - M9992 and Kaposi sarcoma M9140)
     public Mp2018NonMalignantCNSTumorsGroup() {
         super(MphConstants.STR_2018_AND_LATER_NON_MALIGNANT_CNS, MphConstants.SOLID_TUMOR_2018_NON_MALIGNANT_CNS,
                 "C700, C701, C709, C710-C719, C720-C725, C728, C729, C751-C753", null, null,
                 "9590-9993, 9140", "0-1", "2018-9999");
 
-        // Rule M6 Abstract multiple primaries when a malignant tumor /3 occurs after a non-malignant tumor /0 or /1 AND:
+        // Rule M6 Abstract multiple primaries when a new malignant tumor /3 occurs after a non-malignant tumor /0 or /1 AND:
         // - The patient had a total resection of the non-malignant tumor OR
         // - It is unknown/not documented whether a resection was done
         MphRule rule = new MphRule(MphConstants.SOLID_TUMOR_2018_NON_MALIGNANT_CNS, "M6") {
@@ -40,8 +40,13 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
                 return new TempRuleResult();
             }
         };
-        rule.setQuestion("Is there a malignant tumor following a non-malignant tumor?");
-        rule.setReason("A malignant tumor diagnosed following an non-malignant tumor is multiple primaries.");
+        rule.setQuestion("Did a new malignant tumor /3 occur after a non-malignant tumor /0 or /1 with either of the following conditions?\n" +
+                "  - The patient had a total resection of the non-malignant tumor OR\n" +
+                "  - It is unknown/not documented whether a resection was done");
+        rule.setReason("Abstract multiple primaries when a new malignant tumor /3 occurs after a non-malignant tumor /0 or /1 AND:\n" +
+                "  - The patient had a total resection of the non-malignant tumor OR\n" +
+                "  - It is unknown/not documented whether a resection was done");
+        rule.getNotes().add("Abstract the second tumor (malignant) using the Malignant CNS rules.");
         _rules.add(rule);
 
         // Rule M7 Abstract a single primary when the patient has bilateral:
@@ -66,9 +71,10 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
         rule.setQuestion("Are the tumors bilateral acoustic neuromas/vestibular schwannomas 9560/0 or bilateral optic gliomas/pilocytic astrocytomas 9421/1?");
         rule.setReason("Bilateral acoustic neuromas/vestibular schwannomas 9560/0 or bilateral optic gliomas/pilocytic astrocytomas 9421/1 are a single primary.");
         rule.getNotes().add("The bilateral tumors may appear simultaneously (at the same time) OR the contralateral tumor may be diagnosed at any time following the original diagnosis.");
-        rule.getNotes().add("WHO and IARC designate pilocytic astrocytoma as a synonyn for optic glioma.  When the primary site is optic nerve, the behavior is non-malignant.");
         rule.getNotes().add(
-                "When the bilateral tumors are diagnosed at different times, the physician may stage each tumor because staging and determining multiple primaries are done for different reasons. Staging determines which course of treatment would be most effective. Determining multiple primaries is done to stabilize the data for the study of epidemiology (long-term studies done on incidence, mortality, and causation of a disease with the goal of reducing or eliminating that disease).");
+                "The Classification of Tumours and IARC designate pilocytic astrocytoma as a synonym for optic glioma. When the primary site is optic nerve, the behavior is non-malignant.");
+        rule.getNotes().add(
+                "When the bilateral tumors are diagnosed at different times, the managing PAPP may stage each tumor because staging and determining multiple primaries are done for different reasons. Staging determines which course of treatment would be most effective. Determining multiple primaries is done to stabilize the data for the study of epidemiology (long-term studies done on incidence, mortality, and causation of a disease with the goal of reducing or eliminating that disease).");
         _rules.add(rule);
 
         // Rule M8 Abstract multiple primaries when multiple tumors are present in any of the following sites:
@@ -83,6 +89,24 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
         // (Any other part of the CNS is any other site in the header...for example "cerebral meninges C700 and any other part of the CNS" equates to C700 and any
         //  other site in the header besides C700 (C701, C709, C710-C719, C720, C721-C725, C728, C729, C751-C753))
         rule = new MpRuleCNS(MphConstants.SOLID_TUMOR_2018_NON_MALIGNANT_CNS, "M8", false);
+        rule.setQuestion("Are multiple tumors present in any of the following sites or subsites?\n" +
+                "  - Any lobe(s) of the brain C710-C719 AND any other part of CNS\n" +
+                "  - Cauda equina C721 AND any other part of CNS\n" +
+                "  - Cerebral meninges C700 AND spinal meninges C701\n" +
+                "  - Cerebral meninges C700 AND any other part of CNS\n" +
+                "  - Any cranial nerve(s) C722-C725 AND any other part of the CNS\n" +
+                "  - Meninges of cranial nerves C700 AND any other part of the CNS\n" +
+                "  - Spinal cord C720 AND any other part of CNS\n" +
+                "  - Spinal meninges C701 AND any other part of CNS");
+        rule.setReason("Abstract multiple primaries when multiple tumors are present in any of the following sites:\n" +
+                "  - Any lobe(s) of the brain C710-C719 AND any other part of CNS\n" +
+                "  - Cauda equina C721 AND any other part of CNS\n" +
+                "  - Cerebral meninges C700 AND spinal meninges C701\n" +
+                "  - Cerebral meninges C700 AND any other part of CNS\n" +
+                "  - Any cranial nerve(s) C722-C725 AND any other part of the CNS\n" +
+                "  - Meninges of cranial nerves C700 AND any other part of the CNS\n" +
+                "  - Spinal cord C720 AND any other part of CNS\n" +
+                "  - Spinal meninges C701 AND any other part of CNS");
         _rules.add(rule);
 
         // Rule M9 Abstract multiple primaries when separate, non-contiguous tumors are two or more different subtypes/variants in Column 2, Table 5 in the Site-group Instructions. Timing is irrelevant.
@@ -99,6 +123,7 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
         };
         rule.setQuestion("Are separate/non-contiguous tumors two or more different subtypes/variants in Column 2, Table 5 in the Site-group Instructions?");
         rule.setReason("Separate/non-contiguous tumors that are two or more different subtypes/variants in Column 2, Table 5 in the Site-group Instructions are multiple primaries.");
+        rule.getNotes().add("Timing is irrelevant.");
         rule.getNotes().add("The tumors may be subtypes/variants of the same or different NOS histologies.");
         rule.getNotes().add(
                 "  - Same NOS: Atypical meningioma 9539/1 and fibrous meningioma 9532/0 are both subtypes of meningioma NOS 9530 but are distinctly different histologies. Abstract multiple primaries.");
@@ -124,7 +149,11 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
         };
         rule.setQuestion("Are two or more separate/non-contiguous meningiomas arising in the cranial meninges?");
         rule.setReason("Two or more separate/non-contiguous meningiomas arising in the cranial meninges is a single primary.");
-        rule.getNotes().add("This rule applies ONLY to meningiomas.");
+        rule.getNotes().add("Laterality is irrelevant and may be any of the following combinations:");
+        rule.getNotes().add("  - The same laterality (left or right) of the cranial meninges");
+        rule.getNotes().add("  - Bilateral (both left and right) cranial meninges");
+        rule.getNotes().add("  - The midline AND in either the right or left cranial meninges");
+        rule.getNotes().add("This rule applies ONLY to meningiomas that are either an NOS and subtype/variant, OR they are the same histology.");
         _rules.add(rule);
 
         // Rule M11 Abstract a single primary when there are separate/non-contiguous tumors in the brain (multicentric/multifocal) with the same histology XXXX.  Tumors may be in any of the following locations and/or lateralities:
@@ -153,14 +182,21 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are the tumors separate, non-contiguous and in the brain (multicentric/multifocal)?");
-        rule.setReason("Tumors which are separate, non-contiguous and in the brain (multicentric/multifocal) are a single primary.");
+        rule.setQuestion("Are there separate/non-contiguous tumors in the brain (multicentric/multifocal) with the same histology?");
+        rule.setReason("Abstract a single primary when there are separate/non-contiguous tumors in the brain (multicentric/multifocal) with the same histology.");
+        rule.getNotes().add("Tumors may be in any of the following locations and/or lateralities:");
+        rule.getNotes().add("  - Same laterality: In the same lobe; for example, two tumors in right temporal lobe C712 (same site code)");
+        rule.getNotes().add("  - Different lateralities of the same lobe; for example, left and right frontal lobes C711 (same site code)");
+        rule.getNotes().add("  - Different lobes; for example, parietal lobe C713 and occipital lobe C714 (different site codes)");
+        rule.getNotes().add(
+                "Exception 1: MVNT and papillary glioneuronal tumor have the same ICD-O code but are distinctly different histologies based on behavior codes. Because they are different, they are on separate rows in Table 5.");
+        rule.getNotes().add("Exception 2: DNET and PLNTY have the same ICD-O code but are distinctly different histologies. Because they are different, they are on separate rows in Table 5.");
         rule.getNotes().add("Metastases are never used to determine multiple primaries. Seeding metastasis is often noted in ependymomas.");
         rule.getNotes().add("This is a change from/clarification to previous rules.");
-        rule.getNotes().add("These rules are hierarchical.  Use this rule ONLY when the previous rules do not apply.");
+        rule.getNotes().add("These rules are hierarchical. Use this rule ONLY when the previous rules do not apply.");
         rule.getNotes().add("An example of a non-malignant brain tumor that may be multi-focal/multi-centric is hemangioblastoma 9161/1.");
         rule.getNotes().add(
-                "The physician may stage each tumor because staging and determining multiple primaries are done for different reasons. Staging determines which course of treatment would be most effective. Determining multiple primaries is done to stabilize the data for the study of epidemiology (long-term studies done on incidence, mortality, and causation of a disease with the goal of reducing or eliminating that disease).");
+                "The managing PAPP may stage each tumor because staging and determining multiple primaries are done for different reasons. Staging determines which course of treatment would be most effective. Determining multiple primaries is done to stabilize the data for the study of epidemiology (long-term studies done on incidence, mortality, and causation of a disease with the goal of reducing or eliminating that disease).");
         _rules.add(rule);
 
         // Rule M12 Abstract a single primary when separate/non-contiguous tumors are on the same row in Table 5 in the Site-group Instructions.  Timing is irrelevant.
@@ -200,22 +236,26 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are separate/non-contiguous tumors on the same rows in Table 5 in the Site-group Instructions?");
+        rule.setQuestion("Are separate/non-contiguous tumors on the same row in Table 5 in the Site-group Instructions?");
         rule.setReason("Separate/non-contiguous tumors on the same row in Table 5 in the Site-group Instructions are a single primary.");
+        rule.getNotes().add("Timing is irrelevant.");
         rule.getNotes().add("The same row means the tumors are:");
-        rule.getNotes().add("  - The same histology (same four-digit ICD-O code) OR");
-        rule.getNotes().add("  - One is the preferred term (column 1) and the other is a synonym for the preferred term (column 2) OR");
-        rule.getNotes().add("  - A NOS (column 1/column 2) and the other is a subtype/variant of that NOS (column 3). NOS and subtype/variants are:");
-        rule.getNotes().add("     Choroid plexus papilloma 9390/0 and a subtype/variant of choroid plexus papilloma");
-        rule.getNotes().add("     Craniopharyngioma 9350/1 and a subtype/variant of craniopharyngioma");
-        rule.getNotes().add("     Gangliocytoma 9492/0 and a subtype/variant of craniopharyngioma");
-        rule.getNotes().add("     Lipoma 8860/0 and a subtype/variant of lipoma");
-        rule.getNotes().add("     Meningeal melanocytosis 8728/0 and a subtype/variant of meningeal melanocytosis");
-        rule.getNotes().add("     Meningioma 9530/0 and a subtype/variant of meningioma");
-        rule.getNotes().add("     Myofibroblastoma 8825/0 and a subtype/variant of myofibroblastoma");
-        rule.getNotes().add("     Neurofibroma 9540/0 and a subtype/variant of neurofibroma");
-        rule.getNotes().add("     Schwannoma 9560/0 and a subtype/variant of schwannoma");
-        rule.getNotes().add("     Solitary fibrous tumor WHO Grade 1 8815/0 and a subtype/variant of solitary fibrous tumor WHO Grade 1");
+        rule.getNotes().add("  - The same histology (same four-digit ICD-O code; see exceptions) OR");
+        rule.getNotes().add(
+                "    - EXCEPTION 1: MVNT and papillary glioneuronal tumor have the same ICD-O code but are distinctly different histologies based on behavior codes. Because they are different, they are on separate rows in Table 5. Continue through the rules.");
+        rule.getNotes().add(
+                "    - EXCEPTION 2: DNET and PLNTY have the same ICD-O code but are distinctly different histologies. Because they are different, they are on separate rows in Table 5. Continue through the rules.");
+        rule.getNotes().add("  - One is the preferred term and the other is a synonym for the preferred term indented below OR");
+        rule.getNotes().add("  - An NOS and the other is a subtype/variant of that NOS. NOS and subtype/variants are:");
+        rule.getNotes().add("    - Choroid plexus papilloma 9390/0 and a subtype/variant of choroid plexus papilloma");
+        rule.getNotes().add("    - Craniopharyngioma 9350/1 and a subtype/variant of craniopharyngioma");
+        rule.getNotes().add("    - Gangliocytoma 9492/0 and a subtype/variant of gangliocytoma");
+        rule.getNotes().add("    - Lipoma 8850/0 and a subtype/variant of lipoma");
+        rule.getNotes().add("    - Meningeal melanocytosis 8728/0 and a subtype/variant of meningeal melanocytosis");
+        rule.getNotes().add("    - Meningioma 9530/0 and a subtype/variant of meningioma");
+        rule.getNotes().add("    - Myofibroblastoma 8825/0 and a subtype/variant of myofibroblastoma");
+        rule.getNotes().add("    - Neurofibroma 9540/0 and a subtype/variant of neurofibroma");
+        rule.getNotes().add("    - Schwannoma 9560/0 and a subtype/variant of schwannoma");
         _rules.add(rule);
 
         // Rule M13 Abstract a single primary when separate, non-contiguous tumors are Glioma NOS and a subtype/variant of Glioma NOS.
@@ -232,7 +272,8 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
         };
         rule.setQuestion("Are separate, non-contiguous tumors Glioma NOS and a subtype/variant of Glioma NOS?");
         rule.setReason("Abstract a single primary when separate, non-contiguous tumors are Glioma NOS and a subtype/variant of Glioma NOS.");
-        rule.getNotes().add("Low-grade glioma is considered an umbrella term or non-specific diagnosis, primarily seen on radiographic reports such as CT scans and MRIs. Often the patient is actively followed with scans and surgical intervention delayed or not recommended that would provide a definitive histology type. A diagnosis of low-grade glioma is not recommended and may be used when the diagnosis is based on imaging and/or additional tests were inconclusive.");
+        rule.getNotes().add(
+                "Low-grade glioma is considered an umbrella term or non-specific diagnosis, primarily seen on radiographic reports such as CT scans and MRIs. Often the patient is actively followed with scans and surgical intervention delayed or not recommended that would provide a definitive histology type. A diagnosis of low-grade glioma is not recommended and may be used when the diagnosis is based on imaging and/or additional tests were inconclusive.");
         _rules.add(rule);
 
         // Rule M14 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 5 in the Site-group Instructions. Timing is irrelevant.
@@ -269,12 +310,23 @@ public class Mp2018NonMalignantCNSTumorsGroup extends MphGroup {
         };
         rule.setQuestion("Are separate/non-contiguous tumors on different rows in Table 5 in the Site-group Instructions?");
         rule.setReason("Separate/non-contiguous tumors on different rows in Table 5 in the Site-group Instructions are multiple primaries.");
+        rule.getNotes().add("Timing is irrelevant.");
         rule.getNotes().add("Each row in the table is a distinctly different histology.");
+        rule.getNotes().add("  - Histologies can be in any column; however, the histologies must be on different rows.");
+        rule.getNotes().add(
+                "MVNT and papillary glioneuronal tumor have the same ICD-O code but are distinctly different histologies based on behavior codes. Because they are different, they are on different rows in Table 5.");
+        rule.getNotes().add("DNET and PLNTY have the same ICD-O code but are distinctly different histologies. Because they are different, they are on separate rows in Table 5.");
+        rule.getNotes().add(
+                "8000 is considered a different row ONLY when the diagnosis is neuroepithelial tumor. If the diagnosis is neoplasm NOS, do not consider 8000 to be a separate row from other histologies for the purpose of the table rules.");
+        rule.getExamples().add("A tumor is diagnosed as 8000/1 Neuroepithelial tumor, NOS. Later, a separate tumor is diagnosed as Hemangioma 9120/0. These are considered separate rows.");
+        rule.getExamples().add(
+                "A tumor has a provisional diagnosis of 8000/0 and further diagnosis is done. A subsequent tumor in another lobe of the brain is diagnosed as myofibroblastoma 8825/0. These are not considered separate rows.");
         _rules.add(rule);
 
         // Rule M15 Abstract a single primary when the tumors do not meet any of the above criteria.
         rule = new MpRuleNoCriteriaSatisfied(MphConstants.SOLID_TUMOR_2018_NON_MALIGNANT_CNS, "M15");
-        rule.getNotes().add("These rules are hierarchical.  Use this rule ONLY when the previous rules do not apply.");
+        rule.setReason("Abstract a single primary when none of the previous rules apply.");
+        rule.getNotes().add("Use this rule as a last resort. Please confirm that you have not overlooked an applicable rule.");
         _rules.add(rule);
     }
 }

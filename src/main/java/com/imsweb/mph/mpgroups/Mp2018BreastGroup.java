@@ -27,34 +27,30 @@ public class Mp2018BreastGroup extends MphGroup {
 
     // Breast Multiple Primary Rules - Text
     // C500-C506, C508-C509
-    // (Excludes lymphoma and leukemia M9590 – M9992 and Kaposi sarcoma M9140)
+    // (Excludes lymphoma and leukemia M9590 - M9992 and Kaposi sarcoma M9140)
     public Mp2018BreastGroup() {
         super(MphConstants.STR_2018_AND_LATER_BREAST, MphConstants.SOLID_TUMOR_2018_BREAST, "C500-C506, C508-C509", null, null,
                 "9590-9993, 9140", "2-4,6", "2018-9999");
 
         // Rule M5 Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes that differ at the second (CXxx) and/or third characters (CxXx).
         MphRule rule = new MpRulePrimarySite(MphConstants.SOLID_TUMOR_2018_BREAST, "M5");
+        rule.setQuestion("Are there separate, non-contiguous tumors in sites with ICD-O site codes that differ at the second (CXxx) and/or third (CxXx) character?");
+        rule.setReason("Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes that differ at the second (CXxx) and/or third characters (CxXx).");
         rule.getNotes().add(
                 "Tumors with site codes that differ at the second or third character are in different primary sites; for example, a breast tumor C50x and a colon tumor C18x differ at the second and third character.");
         rule.getNotes().add(
                 "This rule does not include metastases. Metastatic tumors are not used to determine multiple primaries; for example, liver metastases from the breast cancer would not be counted as a second primary.");
         _rules.add(rule);
 
-        // Rule M6 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than five years after the
-        // original diagnosis or last recurrence.
+        // Rule M6 Abstract multiple primaries when the patient has a subsequent tumor diagnosed more than five years after the original diagnosis or the most recent recurrence.
         rule = new MpRuleYearsApart(MphConstants.SOLID_TUMOR_2018_BREAST, "M6", 5);
-        rule.getNotes().add("The rules are hierarchical. This rule only applies when there is a subsequent breast tumor.");
-        rule.getNotes().add("Clinically disease-free means that there was no evidence of recurrence on follow-up.");
-        rule.getNotes().add("  - Mammograms are NED");
-        rule.getNotes().add("  - Scans are NED");
-        rule.getNotes().add("  - Tumor biomarkers are NED");
+        rule.setQuestion("Was a subsequent tumor diagnosed more than five years after the original diagnosis or the most recent recurrence?");
+        rule.setReason("Abstract multiple primaries when the patient has a subsequent tumor diagnosed more than five years after the original diagnosis or the most recent recurrence.");
+        rule.getNotes().add("This rule only applies if the patient did not have persistent, progressive, or stable disease preceding the subsequent tumor.");
+        rule.getNotes().add("When there is no information available about disease progression, persistence, or recurrence, assume there is none and apply this rule.");
         rule.getNotes().add(
-                "When there is a recurrence less than or equal to five years of diagnosis, the \"clock\" starts over. The time interval is calculated from the date of last recurrence. In other words, the patient must have been disease-free for greater than five years from the date of the last recurrence.");
-        rule.getNotes().add("When it is unknown/not documented whether the patient had a recurrence, use date of diagnosis to compute the time interval.");
-        rule.getNotes().add(
-                "The physician may state this is a recurrence, meaning the patient had a previous breast tumor and now has another breast tumor. Follow the rules; do not attempt to interpret the physician’s statement.");
-        rule.getNotes().add(
-                "When a breast resection was done and a subsequent tumor is identified in the remaining chest wall, muscle, or skin AND there was no residual breast tissue identified in the resected specimen, this is a recurrence and not a new primary. ");
+                "Start the time interval from the date of the most recent recurrence. If there was no recurrence, or it is unknown/not documented whether there was one, use the date of diagnosis.");
+        rule.getNotes().add("When a total mastectomy was done and a subsequent tumor is identified in the remaining chest wall, muscle, or skin, this is a recurrence and not a new primary.");
         _rules.add(rule);
 
         // Rule M7 Abstract a single primary when there is inflammatory carcinoma in:
@@ -76,16 +72,16 @@ public class Mp2018BreastGroup extends MphGroup {
 
         // Rule M8 Abstract multiple primaries when there is bilateral breast cancer (both right and left breast).
         rule = new MpRuleLaterality(MphConstants.SOLID_TUMOR_2018_BREAST, "M8");
-        rule.setQuestion("Is there a tumor(s) in each breast?");
-        rule.setReason("Tumors on both sides (right and left breast) are multiple primaries.");
+        rule.setQuestion("Is there bilateral breast cancer (both right and left breast)?");
+        rule.setReason("Abstract multiple primaries when there is bilateral breast cancer (both right and left breast).");
         rule.getNotes().add(
-                "Physician statement \"bilateral breast cancer\" should not be interpreted as meaning a single primary. The term is descriptive and not used consistently.  The literal definition of bilateral is \"cancer in both breasts\".");
+                "Managing PAPP statement of \"bilateral breast cancer\" should not be interpreted as meaning a single primary. The term is not used consistently. The literal definition of bilateral is \"cancer in both breasts\".");
         rule.getNotes().add("The histologies within each breast may be the same or different.");
         _rules.add(rule);
 
         /*Suzanne Adams confirmed that we are skipping M9 and M10
 
-        // Rule M9 Abstract a single primary when the diagnosis is Paget disease with synchronous underlying in situ or invasive carcinoma NST (duct/ductal).
+        // Rule M9 Abstract a single primary when the diagnosis is Paget disease with synchronous underlying in situ or invasive carcinoma NST (duct/ductal) or subtypes of duct.
         rule = new MphRule(MphConstants.MP_2018_BREAST_GROUP_NAME, "M9") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext  context) {
@@ -104,12 +100,12 @@ public class Mp2018BreastGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Is Paget disease with underlying in situ or invasive carcinoma NST (duct/ductal)?");
-        rule.setReason("Paget disease with underlying in situ or invasive carcinoma NST (duct/ductal) is single primary.");
-        rule.getNotes().add("The underlying tumor may be either in situ or invasive.");
+        rule.setQuestion("Is there Paget disease with synchronous underlying in situ or invasive carcinoma NST (duct/ductal) or a subtype of duct?");
+        rule.setReason("Abstract a single primary when the diagnosis is Paget disease with synchronous underlying in situ or invasive carcinoma NST (duct/ductal) or subtypes of duct.");
+        rule.getNotes().add("If the underlying tumor is any histology other than duct or subtypes of duct, continue through the rules.");
         _rules.add(rule);
 
-        //Rule M10 Abstract multiple primaries when the diagnosis is Paget disease with synchronous/simultaneous underlying tumor which is NOT duct.
+        //Rule M10 Abstract multiple primaries when the diagnosis is Paget disease with underlying tumor which is NOT duct.
         rule = new MphRule(MphConstants.MP_2018_BREAST_GROUP_NAME, "M10") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext  context) {
@@ -122,8 +118,8 @@ public class Mp2018BreastGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Is Paget disease present with synchronous/simultaneous underlying tumor which is NOT duct?");
-        rule.setReason("Paget disease with synchronous/simultaneous underlying tumor which is NOT duct are multiple primaries.");
+        rule.setQuestion("Is there Paget disease with an underlying tumor that is not duct?");
+        rule.setReason("Abstract multiple primaries when the diagnosis is Paget disease with underlying tumor which is NOT duct.");
         rule.getExamples().add("Paget disease of the nipple with underlying lobular carcinoma are multiple primaries.");
         _rules.add(rule); */
 
@@ -174,9 +170,10 @@ public class Mp2018BreastGroup extends MphGroup {
                 "       - Any in situ combination code that includes lobular\n" +
                 "- Invasive lobular before or after a diagnosis of:\n" +
                 "       - Any invasive combination code that includes lobular");
+        rule.getNotes().add("See Table 2 for combination codes.");
         _rules.add(rule);
 
-        // Rule M12 AAbstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 2 of Table 3 in the Site-group Instructions. Timing is irrelevant.
+        // Rule M12 Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 2 of Table 3 in the Site-group Instructions. Timing is irrelevant.
         rule = new MphRule(MphConstants.SOLID_TUMOR_2018_BREAST, "M12") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
@@ -194,11 +191,12 @@ public class Mp2018BreastGroup extends MphGroup {
         };
         rule.setQuestion("Are separate/non-contiguous tumors two or more different subtypes/variants in Column 2, Table 3 in the Site-group Instructions?");
         rule.setReason("Separate/non-contiguous tumors that are two or more different subtypes/variants in Column 2 of Table 3 in the Site-group Instructions are multiple primaries.");
+        rule.getNotes().add("Timing is irrelevant.");
         rule.getNotes().add("The tumors may be subtypes/variants of the same or different NOS histologies.");
         rule.getNotes().add(
                 "  - Same NOS: Encapsulated papillary carcinoma with invasion 8504/3 and solid papillary carcinoma with invasion 8509/3 are both subtypes of invasive papillary carcinoma 8503/3 but are distinctly different histologies. Abstract multiple primaries.");
         rule.getNotes().add(
-                "  - Different NOS: Encapsulated papillary carcinoma 8504/2 is a subtype/variant of in situ papillary carcinoma 8503/2.  Pleomorphic lobular carcinoma in situ 8519/2 is a subtype/variant of lobular carcinoma in situ 8520/2. They are distinctly different histologies. Abstract multiple primaries.");
+                "  - Different NOS: Encapsulated papillary carcinoma 8504/2 is a subtype/variant of in situ papillary carcinoma 8503/2. Pleomorphic lobular carcinoma in situ 8519/2 is a subtype/variant of lobular carcinoma in situ 8520/2. They are distinctly different histologies. Abstract multiple primaries.");
         _rules.add(rule);
 
         // Rule M13 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 3 in the Site-group Instructions.
@@ -225,11 +223,12 @@ public class Mp2018BreastGroup extends MphGroup {
             }
         };
         rule.setQuestion("Are synchronous, separate/non-contiguous tumors on the same row in Table 3 in the Site-group Instructions?");
-        rule.setReason("Synchronous, separate/non-contiguous tumors on the same row in Table 3 in the Site-group Instructions is a single primary.");
+        rule.setReason("Synchronous, separate/non-contiguous tumors on the same row in Table 3 in the Site-group Instructions are a single primary.");
         rule.getNotes().add("The same row means the tumors are:");
         rule.getNotes().add("  - The same histology (same four-digit ICD-O code) OR");
-        rule.getNotes().add("  - One is the preferred term (column 1) and the other is a synonym for the preferred term (column 2) OR");
-        rule.getNotes().add("  - A NOS (column 1/column 2) and the other is a subtype/variant of that NOS (column 3)");
+        rule.getNotes().add("  - One is the preferred term and the other is a synonym for the preferred term (indented under the preferred term) OR");
+        rule.getNotes().add("  - An NOS and the other is a subtype/variant of that NOS OR");
+        rule.getNotes().add("  - A subtype/variant with an indented subtype/variant");
         _rules.add(rule);
 
         // Rule M14 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 3 in the Site-group Instructions or a combination code in Table 2 and a code from Table 3
@@ -264,43 +263,44 @@ public class Mp2018BreastGroup extends MphGroup {
                 "Separate/non-contiguous tumors on different rows in Table 3 or a combination code in Table 2 and a code from Table 3 in the Site-group Instructions are multiple primaries.");
         rule.getNotes().add("Timing is irrelevant. Tumors may be synchronous or non-synchronous.");
         rule.getNotes().add("Each row in the table is a distinctly different histology.");
-        rule.getExamples().add("Paget disease of the nipple with underlying lobular are multiple primaries.  Paget and lobular are on different rows in Table 3.");
+        rule.getNotes().add("  - Histologies can be in any column; however, the histologies must be on different rows.");
+        rule.getExamples().add("Paget disease of the nipple with underlying lobular are multiple primaries. Paget and lobular are on different rows in Table 3.");
+        rule.getExamples().add(
+                "Two tumors in the right breast. One tumor is invasive mixed duct and lobular 8522/3 (combination code from Table 2) and the second tumor is tubular 8211/3 (histology from Table 3). Abstract two primaries: 8522/3 and 8211/3.");
         _rules.add(rule);
 
         // Rule M15 Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor in the same breast.
         rule = new MpRuleInsituAfterInvasiveSameSide(MphConstants.SOLID_TUMOR_2018_BREAST, "M15");
-        rule.getNotes().add("Once the patient has an invasive tumor, the in situ is recorded as a recurrence for those registrars who collect recurrence data.");
+        rule.setQuestion("Was an in situ tumor diagnosed after an invasive tumor in the same breast?");
+        rule.setReason("Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor in the same breast.");
         rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
-        rule.getNotes().add("The tumors may be a NOS and a subtype/variant of that NOS.");
+        rule.getNotes().add("The tumors may be an NOS and a subtype/variant of that NOS. See Table 3 in the Site-group Instructions for listings of NOS and subtype/variants.");
         _rules.add(rule);
 
         // Rule M16 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor in the same breast.
         rule = new MpRuleInvasiveAfterInsituLessThan60DaysSameSide(MphConstants.SOLID_TUMOR_2018_BREAST, "M16");
+        rule.setQuestion("Was an invasive tumor diagnosed less than or equal to 60 days after an in situ tumor in the same breast?");
+        rule.setReason("Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor in the same breast.");
         rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
-        rule.getNotes().add("The tumors may be a NOS and a subtype/variant of that NOS.");
-        rule.getNotes().add("When the case has been abstracted, change behavior code on original abstract from /2 to /3.");
-        rule.getNotes().add("Do not change date of diagnosis.");
+        rule.getNotes().add("The tumors may be an NOS and a subtype/variant of that NOS. See Table 3 in the Site-group Instructions for listings of NOS and subtype/variants.");
+        rule.getNotes().add("When the case has been abstracted, change behavior code on original abstract from /2 to /3. Do not change date of diagnosis.");
         rule.getNotes().add("If the case has already been submitted to the central registry, report all changes.");
-        rule.getNotes().add(
-                "The physician may stage both tumors because staging and determining multiple primaries are done for different reasons. Staging determines which treatment would be most effective. Determining multiple primaries is done to stabilize the data for the study of epidemiology (long-term studies done on incidence, mortality, and causation of a disease with the goal of reducing or eliminating that disease).");
-        rule.getNotes().add("See the COC and SEER manuals for instructions on coding other data items such as Date of Diagnosis, Accession Year and Sequence Number.");
         _rules.add(rule);
 
         // Rule M17 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor in the same breast.
         rule = new MpRuleInvasiveAfterInsituGreaterThan60Days(MphConstants.SOLID_TUMOR_2018_BREAST, "M17");
+        rule.setQuestion("Was an invasive tumor diagnosed more than 60 days after an in situ tumor in the same breast?");
+        rule.setReason("Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor in the same breast.");
         rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
         rule.getNotes().add("Abstract both the invasive and in situ tumors.");
-        rule.getNotes().add("Abstract as multiple primaries even if physician states the invasive tumor is disease recurrence or progression.");
-        rule.getNotes().add(
-                "This rule is based on long-term epidemiologic studies of recurrence intervals. The specialty medical experts (SMEs) reviewed and approved these rules.  Many of the SMEs were also authors, co-authors, or editors of the AJCC Staging Manual.");
         _rules.add(rule);
 
         // Rule M18 Abstract a single primary when none of the previous rules apply.
         rule = new MpRuleNoCriteriaSatisfied(MphConstants.SOLID_TUMOR_2018_BREAST, "M18");
-        rule.getNotes().add("Use this rule as a last resort.  Please confirm that you have not overlooked an applicable rule.");
+        rule.setReason("Abstract a single primary when none of the previous rules apply.");
+        rule.getNotes().add("Use this rule as a last resort. Please confirm that you have not overlooked an applicable rule.");
         rule.getExamples().add(
-                "One tumor is invasive carcinoma NST/ductal 8500/3 and a separate non-contiguous tumor in the same breast is DCIS 8500/2.  Abstract a single primary: invasive carcinoma NST/ductal 8500/3.");
-
+                "The first tumor is invasive carcinoma NST/ductal 8500/3 treated with lumpectomy and radiation. A year later, the patient is diagnosed with a new invasive carcinoma NST/ductal. Abstract a single primary: invasive carcinoma NST/ductal 8500/3.");
         _rules.add(rule);
     }
 }

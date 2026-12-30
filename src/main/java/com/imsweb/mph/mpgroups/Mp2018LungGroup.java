@@ -28,26 +28,26 @@ public class Mp2018LungGroup extends MphGroup {
 
     // Lung Multiple Primary Rules
     // C340-C343, C348, C349
-    // (Excludes lymphoma and leukemia M9590 – M9992 and Kaposi sarcoma M9140)
+    // (Excludes lymphoma and leukemia M9590 - M9992 and Kaposi sarcoma M9140)
     public Mp2018LungGroup() {
         super(MphConstants.STR_2018_AND_LATER_LUNG, MphConstants.SOLID_TUMOR_2018_LUNG, "C340-C343, C348, C349", null, null,
                 "9590-9993, 9140", "2-3,6", "2018-9999");
 
         // Rule M4 Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes that differ at the second CXxx and/or third character CxXx.
         MphRule rule = new MpRulePrimarySite(MphConstants.SOLID_TUMOR_2018_LUNG, "M4");
+        rule.setQuestion("Are there separate, non-contiguous tumors in sites with ICD-O site codes that differ at the second (CXxx) and/or third (CxXx) character?");
+        rule.setReason("Abstract multiple primaries when there are separate, non-contiguous tumors in sites with ICD-O site codes that differ at the second CXxx and/or third character CxXx.");
         rule.getNotes().add("When codes differ at the second or third characters, the tumors are in different primary sites.");
         _rules.add(rule);
 
-        // Rule M5 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than three years after the original diagnosis or last recurrence.
+        // Rule M5 Abstract multiple primaries when the patient has a subsequent tumor diagnosed more than three years after the original diagnosis or the most recent recurrence.
         rule = new MpRuleYearsApart(MphConstants.SOLID_TUMOR_2018_LUNG, "M5", 3);
-        rule.getNotes().add("Clinically disease-free means that there was no evidence of recurrence in the same lung on follow-up.");
-        rule.getNotes().add("  - Scans are NED");
-        rule.getNotes().add("  -  Tumor biomarkers are NED");
+        rule.setQuestion("Was a subsequent tumor diagnosed more than three years after the original diagnosis or the most recent recurrence?");
+        rule.setReason("Abstract multiple primaries when the patient has a subsequent tumor diagnosed more than three years after the original diagnosis or the most recent recurrence.");
+        rule.getNotes().add("This rule only applies if the patient did not have persistent, progressive, or stable disease preceding the subsequent tumor.");
+        rule.getNotes().add("When there is no information available about disease progression, persistence, or recurrence, assume there is none and apply this rule.");
         rule.getNotes().add(
-                "When there is a recurrence less than or equal to three years of diagnosis, the \"clock\" starts over. The time interval is calculated from the date of last recurrence. In other words, the patient must have been disease-free for greater than three years from the date of the last recurrence.");
-        rule.getNotes().add("When it is unknown/not documented whether the patient had a recurrence, use date of diagnosis to compute the time interval.");
-        rule.getNotes().add(
-                "The physician may state this is a recurrence, meaning the patient had a previous lung tumor and now has another lung site tumor. Follow the rules; do not attempt to interpret the physician’s statement.");
+                "Start the time interval from the date of the most recent recurrence. If there was no recurrence, or it is unknown/not documented whether there was one, use the date of diagnosis.");
         _rules.add(rule);
 
         // Rule M6 Abstract multiple primaries when there is at least one tumor with neuroendocrine carcinoma or subtype/variant of neuroendocrine carcinoma or neuroendocrine tumor or subtype/variant of neuroendocrine tumor and there is another tumor with non-small cell carcinoma subtypes/variant.
@@ -68,11 +68,12 @@ public class Mp2018LungGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion(
-                "Is there one tumor with neuroendocrine carcinoma or subtype/variant of neuroendocrine carcinoma or neuroendocrine tumor or subtype/variant of neuroendocrine tumor and is there another tumor with non-small cell carcinoma subtypes/variant?");
-        rule.setReason(
-                "Abstract multiple primaries when there is at least one tumor with neuroendocrine carcinoma or subtype/variant of neuroendocrine carcinoma or neuroendocrine tumor or subtype/variant of neuroendocrine tumor and there is another tumor with non-small cell carcinoma subtypes/variant.");
-        rule.getNotes().add("Small cell carcinoma and non-small cell carcinoma are the two major classifications/divisions for lung cancer.");
+        rule.setQuestion("Is there at least one neuroendocrine carcinoma or neuroendocrine tumor (including subtypes/variants) and another tumor with a non-small cell carcinoma subtype/variant?");
+        rule.setReason("Abstract multiple primaries when there is:\n" +
+                "  - At least one tumor with:\n" +
+                "    - neuroendocrine carcinoma or subtype/variant of neuroendocrine carcinoma OR\n" +
+                "    - neuroendocrine tumor or subtype/variant of neuroendocrine tumor\n" +
+                "  - AND there is another tumor with non-small cell carcinoma subtypes/variants");
         rule.getNotes().add("See note before Table 3 for the definition of non-small cell carcinoma.");
         rule.getNotes().add("It is irrelevant whether the tumors are in the ipsilateral (same) lung or are bilateral (both lungs).");
         _rules.add(rule);
@@ -95,11 +96,14 @@ public class Mp2018LungGroup extends MphGroup {
         };
         rule.setQuestion("Are separate/non-contiguous tumors two or more different subtypes/variants in Column 2, Table 3 in the Site-group Instructions?");
         rule.setReason("Separate/non-contiguous tumors that are two or more different subtypes/variants in Column 2, Table 3 in the Site-group Instructions are multiple primaries.");
+        rule.getNotes().add("Timing is irrelevant.");
         rule.getNotes().add("The tumors may be subtypes/variants of the same or different NOS histologies.");
         rule.getNotes().add(
-                "  -  Same NOS: Colloid adenocarcinoma 8480/3 and lepidic adenocarcinoma 8250/3 are both subtypes of adenocarcinoma NOS 8140/3 but are distinctly different histologies. Abstract multiple primaries.");
+                "  - Same NOS: Colloid adenocarcinoma 8480/3 and lepidic adenocarcinoma 8250/3 are both subtypes of adenocarcinoma NOS 8140/3 but are distinctly different histologies. Abstract multiple primaries.");
         rule.getNotes().add(
-                "  - Different NOS: Keratinizing squamous cell carcinoma 8071/3 is a subtype of squamous cell carcinoma NOS 8070; Lepidic adenocarcinoma 8520/3 is a subtype of adenocarcinoma 8140/3. They are distinctly different histologies. Abstract multiple primaries.");
+                "  - Different NOS: Keratinizing squamous cell carcinoma 8071/3 is a subtype of squamous cell carcinoma NOS 8070; Lepidic adenocarcinoma 8250/3 is a subtype of adenocarcinoma 8140/3. They are distinctly different histologies. Abstract multiple primaries.");
+        rule.getNotes().add(
+                "The tumors may be different behaviors: Acinar adenocarcinoma 8551/3 and mucinous carcinoma, in situ 8253/2 are both subtypes of adenocarcinoma NOS 8140/3 but are distinctly different histologies. Abstract multiple primaries.");
         _rules.add(rule);
 
         // Rule M8 Abstract a single primary when synchronous, separate/non-contiguous tumors in the same lung are on the same row in Table 3 in the Site-group Instructions.
@@ -149,8 +153,8 @@ public class Mp2018LungGroup extends MphGroup {
         rule.getNotes().add("Tumors must be in the same lung.");
         rule.getNotes().add("The same row means the tumors are:");
         rule.getNotes().add("  - The same histology (same four-digit ICD-O code) OR");
-        rule.getNotes().add("  - One is the preferred term (column 1) and the other is a synonym for the preferred term (column 2) OR");
-        rule.getNotes().add("  - A NOS (column 1/column 2) and the other is a subtype/variant of that NOS (column 3)");
+        rule.getNotes().add("  - One is the preferred term and the other is a synonym for the preferred term (indented under the preferred term) OR");
+        rule.getNotes().add("  - An NOS and the other is a subtype/variant of that NOS");
         _rules.add(rule);
 
         // Rule M9 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 3 in the Site-group Instructions or a combination code in Table 2 and a code from Table 3
@@ -183,7 +187,13 @@ public class Mp2018LungGroup extends MphGroup {
         rule.setQuestion("Are separate/non-contiguous tumors on different rows in Table 3 in the Site-group Instructions or a combination code in Table 2 and a code from Table 3?");
         rule.setReason(
                 "Separate/non-contiguous tumors on different rows in Table 3 in the Site-group Instructions or a combination code in Table 2 and a code from Table 3 are multiple primaries.");
+        rule.getNotes().add("Timing is irrelevant. Tumors may be synchronous or non-synchronous.");
         rule.getNotes().add("Each row in the table is a distinctly different histology.");
+        rule.getNotes().add("  - Histologies can be in any column; however, the histologies must be on different rows.");
+        rule.getExamples().add(
+                "In 2018, the patient has non-mucinous adenocarcinoma 8140/3. Patient returns in 2019 with large cell carcinoma 8012/3. These histologies are on different rows in Table 3. Abstract two primaries.");
+        rule.getExamples().add(
+                "In 2017, patient had epithelial-myoepithelial carcinoma 8562 (combination code from Table 2). In 2020, the patient returned with a myoepithelial carcinoma 8982 in the same lung (histology from Table 3). Abstract two primaries.");
         _rules.add(rule);
 
         // Rule M10 Abstract a single primary when there are simultaneous multiple tumors:
@@ -230,31 +240,39 @@ public class Mp2018LungGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are there simultaneous multiple tumors in both lungs, the same lung, or opposite lungs?");
-        rule.setReason("Simultaneous multiple tumors in both lungs, the same lung, or opposite lungs is a single primary.");
+        rule.setQuestion("Are there simultaneous multiple tumors in any of the following combinations?\n" +
+                "  - In both lungs (multiple in right and multiple in left) OR\n" +
+                "  - In the same lung OR\n" +
+                "  - Single tumor in one lung; multiple tumors in contralateral lung");
+        rule.setReason("Abstract a single primary when there are simultaneous multiple tumors:\n" +
+                "  - In both lungs (multiple in right and multiple in left) OR\n" +
+                "  - In the same lung OR\n" +
+                "  - Single tumor in one lung; multiple tumors in contralateral lung");
+        rule.getNotes().add("EXCEPTION: Do not apply this rule if:");
+        rule.getNotes().add("  - Pathology from a biopsy or resection proves tumors are different histologies (see previous rule)");
+        rule.getNotes().add(
+                "  - Attending, oncologist, or pulmonologist state unequivocally that the tumors are different primaries. Unequivocal means that no ambiguous terms are used in the statement. Terms which are on the \"ambiguous terms\" list cannot be used to prove different primaries.");
         rule.getNotes().add("Tumors may be combinations of:");
         rule.getNotes().add("  - In situ and invasive OR");
         rule.getNotes().add("  - NOS and subtype/variant (See Table 3 in the Site-group Instructions)");
+        rule.getNotes().add("  - Cancer NOS 8000 or carcinoma NOS 8010 and any other histology");
         rule.getNotes().add("Examples of NOS and subtypes/variants include:");
         rule.getNotes().add("  - Adenocarcinoma 8140 and a subtype/variant of adenocarcinoma");
         rule.getNotes().add("  - Squamous cell carcinoma 8070 and a subtype/variant of squamous cell carcinoma");
         rule.getNotes().add("  - NSCLC 8010 and a subtype/variant of NSCLC");
-        rule.getNotes().add("Code multiple primaries only when there is proof that one of the tumors is a different histology. Proof is any one of the following:");
-        rule.getNotes().add("  - Pathology from a biopsy or resection proves tumors are different histologies");
-        rule.getNotes().add("  - Attending, oncologist, or pulmonologist state unequivocally that the tumors are different primaries");
-        rule.getNotes().add(
-                "     Unequivocal means that no words such as \"probable\" are used in the statement. Terms which are on the \"ambiguous terms\" list such as \"probable\" cannot be used to prove different primaries.");
+        rule.getNotes().add("  - Carcinoma NOS 8010 and adenocarcinoma");
         rule.getNotes().add(
                 "When there are multiple tumors in one or both lungs, the physician usually biopsies only one mass/tumor. They treat the patient based on that single biopsy, assuming all of the masses/tumors are the same histology.");
+        rule.getNotes().add(
+                "Multiple tumors in the same lung, or both lungs, or single tumor in one lung and multiple tumors in the contralateral lung must be diagnosed simultaneously (same time) to apply this rule.");
         _rules.add(rule);
 
         // Rule M11 Abstract a single primary when an in situ tumor is diagnosed after an invasive tumor AND tumors occur in the same lung.
         rule = new MpRuleInsituAfterInvasiveSameSide(MphConstants.SOLID_TUMOR_2018_LUNG, "M11");
-        rule.setQuestion("Is there an in situ tumor following an invasive tumor in the same lung?");
-        rule.setReason("An in situ tumor diagnosed following an invasive tumor in the same lung is a single primary.");
+        rule.setQuestion("Was an in situ tumor diagnosed after an invasive tumor AND tumors occur in the same lung?");
+        rule.setReason("Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor AND tumors occur in the same lung.");
         rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
-        rule.getNotes().add("The tumors may be a NOS and a subtype/variant of that NOS. See Table 3 in the Site-group Instructions for listings of NOS and subtype/variants.");
-        rule.getNotes().add("The in situ is recorded as a recurrence for those registrars who collect recurrence data.");
+        rule.getNotes().add("The tumors may be an NOS and a subtype/variant of that NOS. See Table 3 in the Site-group Instructions for listings of NOS and subtype/variants.");
         _rules.add(rule);
 
         // Rule M12 Abstract multiple primaries when there is a single tumor in each lung (one tumor in the right lung and one tumor in the left lung).
@@ -262,45 +280,39 @@ public class Mp2018LungGroup extends MphGroup {
         rule.setQuestion("Is there a single tumor in each lung?");
         rule.setReason("A single tumor in each lung is multiple primaries.");
         rule.getNotes().add("The only exception is when there is proof that one tumor is metastatic. Proof is any one of the following:");
-        rule.getNotes().add("  - Tissue from both tumors is compared and the pathologic diagnoses definitively says one tumor is metastatic");
-        rule.getNotes().add("  - Attending physician, oncologist, or pulmonologist state unequivocally that the tumor in the contralateral lung is metastatic");
+        rule.getNotes().add("  - Tissue from both tumors is compared and the pathologic diagnosis definitively says one tumor is metastatic");
+        rule.getNotes().add("  - Managing PAPP states unequivocally that the tumor in the contralateral lung is metastatic");
         rule.getNotes().add(
-                "    Unequivocal means that no words such as \"probably possibly, most likely, etc.\" are used in the statement. Terms which are on the \"ambiguous terms\" list make the statement equivocal (cannot be used to prove metastases)");
-        rule.getNotes().add("Lung metastases usually present as multiple tumors/masses. A single tumor in each lung is unlikely to be a single primary (e.g. metastatic to the contralateral lung).");
+                "    - Unequivocal means that no ambiguous terms are used in the statement. Terms which are on the \"ambiguous terms\" list make the statement equivocal (cannot be used to prove metastases)");
+        rule.getNotes().add(
+                "Lung metastases usually present as multiple tumors/masses. A single tumor in each lung is unlikely to be a single primary (e.g. metastatic to the contralateral lung).");
         rule.getNotes().add("The term \"bilateral\" is not a synonym for a single primary. It is simply a statement that there are tumors in both lungs.");
-        rule.getNotes().add(
-                "This rule is based on long-term epidemiologic studies of multiple primaries. The specialty medical experts (SME) and the CoC site physician teams reviewed and approved these rules.  Many of the CoC site team physicians were also authors, co-authors, or editors of the AJCC Staging Manual.");
         rule.getNotes().add("Lymph node involvement is recorded in staging criteria.");
+        rule.getNotes().add("Tumors do not need to be diagnosed at the same time (do not need to be simultaneous or synchronous).");
         _rules.add(rule);
 
         // Rule M13 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor in the same lung.
         rule = new MpRuleInvasiveAfterInsituLessThan60Days(MphConstants.SOLID_TUMOR_2018_LUNG, "M13");
-        rule.setQuestion("Is there an invasive tumor diagnosed less than or equal to 60 days after an in situ tumor in the same lung?");
-        rule.setReason("An invasive tumor diagnosed less than or equal to 60 days after an in situ tumor in the same lung is a single primary.");
+        rule.setQuestion("Was an invasive tumor diagnosed less than or equal to 60 days after an in situ tumor in the same lung?");
+        rule.setReason("Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor in the same lung.");
         rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
-        rule.getNotes().add("The tumors may be a NOS and a subtype/variant of that NOS.");
-        rule.getNotes().add("When the case has been abstracted, change behavior code on original abstract from /2 to /3.");
-        rule.getNotes().add("Do not change date of diagnosis.");
+        rule.getNotes().add("The tumors may be an NOS and a subtype/variant of that NOS. See Table 3 in the Site-group Instructions for listings of NOS and subtype/variants.");
+        rule.getNotes().add("When the case has been abstracted, change behavior code on original abstract from /2 to /3. Do not change date of diagnosis.");
         rule.getNotes().add("If the case has already been submitted to the central registry, report all changes.");
-        rule.getNotes().add(
-                "The physician may stage both tumors because staging and determining multiple primaries are done for different reasons. Staging determines which treatment would be most effective. Determining multiple primaries is done to stabilize the data for the study of epidemiology (long-term studies done on incidence, mortality, and causation of a disease with the goal of reducing or eliminating that disease).");
-        rule.getNotes().add("See the COC and SEER manuals for instructions on coding other data items such as Date of Diagnosis, Accession Year and Sequence Number.");
         _rules.add(rule);
 
         // Rule M14 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor in the same lung.
         rule = new MpRuleInvasiveAfterInsituGreaterThan60Days(MphConstants.SOLID_TUMOR_2018_LUNG, "M14");
-        rule.setQuestion("Is there an invasive tumor following an in situ tumor in the same lung more than 60 days after diagnosis?");
-        rule.setReason("An invasive tumor following an in situ tumor in the same lung more than 60 days after diagnosis are multiple primaries.");
+        rule.setQuestion("Was an invasive tumor diagnosed more than 60 days after an in situ tumor in the same lung?");
+        rule.setReason("Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor in the same lung.");
         rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
         rule.getNotes().add("Abstract both the invasive and in situ tumors.");
-        rule.getNotes().add("Abstract as multiple primaries even if physician states the invasive tumor is disease recurrence or progression.");
-        rule.getNotes().add(
-                "This rule is based on long-term epidemiologic studies of recurrence intervals. The specialty medical experts (SMEs) reviewed and approved these rules.  Many of the SMEs were also authors, co-authors, or editors of the AJCC Staging Manual.");
         _rules.add(rule);
 
         // Rule M15 Abstract a single primary when none of the previous rules apply.
         rule = new MpRuleNoCriteriaSatisfied(MphConstants.SOLID_TUMOR_2018_LUNG, "M15");
-        rule.getNotes().add("Use this rule as a last resort.  Please confirm that you have not overlooked an applicable rule.");
+        rule.setReason("Abstract a single primary when none of the previous rules apply.");
+        rule.getNotes().add("Use this rule as a last resort. Please confirm that you have not overlooked an applicable rule.");
         _rules.add(rule);
     }
 }

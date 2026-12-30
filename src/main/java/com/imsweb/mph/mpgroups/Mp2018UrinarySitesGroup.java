@@ -29,7 +29,7 @@ public class Mp2018UrinarySitesGroup extends MphGroup {
 
     // Renal Pelvis, Ureter, Bladder, and Other Urinary Multiple Primary Rules
     // C659, C669, C670-C679, C680-C689
-    // (Excludes lymphoma and leukemia M9590 – M9992 and Kaposi sarcoma M9140)
+    // (Excludes lymphoma and leukemia M9590 - M9992 and Kaposi sarcoma M9140)
     public Mp2018UrinarySitesGroup() {
         super(MphConstants.STR_2018_AND_LATER_URINARY, MphConstants.SOLID_TUMOR_2018_URINARY, "C659, C669, C670-C679, C680-C689", null, null,
                 "9590-9993, 9140", "2-3,6", "2018-9999");
@@ -42,8 +42,7 @@ public class Mp2018UrinarySitesGroup extends MphGroup {
                 "Are there separate/non-contiguous tumors in both the right renal pelvis and the left renal pelvis and no other urinary sites are involved with separate/non-contiguous tumors?");
         rule.setReason(
                 "When no other urinary sites are involved with separate/non-contiguous tumors, and separate/non-contiguous tumors in in the right renal pelvis AND tumor(s) in the left renal pelvis are multiple primaries.");
-        rule.getNotes().add("Only abstract a single primary when pathology confirms tumor(s) in the contralateral renal pelvis are metastatic.");
-        rule.getNotes().add("This rule is used only when there is no involvement by separate/non-contiguous tumors in the ureter(s), bladder, or urethra.");
+        rule.getNotes().add("This rule is used only when there is no involvement by separate/non-contiguous tumors in the ureter, bladder, and urethra.");
         _rules.add(rule);
 
         // Rule M5 Abstract multiple primaries when there are:
@@ -53,7 +52,6 @@ public class Mp2018UrinarySitesGroup extends MphGroup {
         rule.setQuestion("Are there separate/non-contiguous tumors in both the right ureter and the left ureter and no other urinary sites are involved with separate/non-contiguous tumors?");
         rule.setReason(
                 "When no other urinary sites are involved with separate/non-contiguous tumors, and there are separate/non-contiguous tumors in both the right ureter AND tumor(s) in the left ureter are multiple primaries.");
-        rule.getNotes().add("Only abstract a single primary when pathology confirms tumor(s) in contralateral ureter are metastatic.");
         rule.getNotes().add("This rule is used only when there is no involvement by separate/non-contiguous tumors in the renal pelvis, bladder, and urethra.");
         _rules.add(rule);
 
@@ -81,20 +79,22 @@ public class Mp2018UrinarySitesGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are tumors of the bladder (C670-C679) and ureter (C669) in situ urothelial carcinoma (8120/2)?");
-        rule.setReason("Tumors of the bladder (C670-C679) and ureter (C669) and are in situ urothelial carcinoma (8120/2) are a single primary.");
+        rule.setQuestion("Are there synchronous in situ urothelial carcinomas (flat tumors) 8120/2 in the bladder (C670-C679) and one or both ureters (C669)?");
+        rule.setReason(
+                "Abstract a single primary when synchronous tumors in the bladder (C670-C679) and one or both ureters (C669) are noninvasive in situ urothelial carcinoma (flat tumor) 8120/2.");
         rule.getNotes().add("No other urinary organs are involved.");
         rule.getNotes().add(
                 "Use this rule ONLY for noninvasive in situ urothelial carcinoma (may be called noninvasive urothelial carcinoma or noninvasive flat tumor). For other histologies, continue through the rules.");
-        rule.getNotes().add("Urothelial carcinoma in situ spreads by intramucosal extension and may involve large areas of mucosal surface.  The default for these cases is coding a bladder primary.");
+        rule.getNotes().add(
+                "Urothelial carcinoma in situ spreads by intramucosal extension and may involve large areas of mucosal surface. The default for these cases is coding a bladder primary.");
         _rules.add(rule);
 
-        // Rule M7 Abstract multiple primariesii when an invasive tumor occurs more than 60 days after an in situ tumor.
+        // Rule M7 Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor.
         rule = new MpRuleInvasiveAfterInsituGreaterThan60Days(MphConstants.SOLID_TUMOR_2018_URINARY, "M7");
+        rule.setQuestion("Was an invasive tumor diagnosed more than 60 days after an in situ tumor?");
+        rule.setReason("Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor.");
+        rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
         rule.getNotes().add("Abstract both the invasive and in situ tumors.");
-        rule.getNotes().add("Abstract as multiple primaries even if physician states the invasive tumor is disease recurrence or progression.");
-        rule.getNotes().add(
-                "This rule is based on long-term epidemiologic studies of recurrence intervals. The specialty medical experts (SMEs) reviewed and approved these rules.  Many of the SMEs were also authors, co-authors, or editors of the AJCC Staging Manual.");
         _rules.add(rule);
 
         // Rule M8 Abstract a single primary when the patient has multiple occurrences of /2 urothelial carcinoma in the bladder. Tumors may be any combination of:
@@ -110,15 +110,19 @@ public class Mp2018UrinarySitesGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion(
-                "Are there multiple occurrences of noninvasive in situ /2 urothelial carcinoma (flat tumor) 8120/2 and/or Papillary urothelial carcinoma noninvasive 8130/2 tumors in the bladder?");
-        rule.setReason(
-                "Multiple occurrences of noninvasive in situ /2 urothelial carcinoma (flat tumor) 8120/2 and/or Papillary urothelial carcinoma noninvasive 8130/2 tumors in the bladder is a single primary.");
-        rule.getNotes().add(MphConstants.TIMING_IS_IRRELEVANT);
-        rule.getNotes().add("Abstract only one in situ urothelial bladder tumor per the patient’s lifetime.");
+        rule.setQuestion("Are there multiple occurrences of /2 urothelial carcinoma in the bladder?");
+        rule.setReason("Abstract a single primary when the patient has multiple occurrences of /2 urothelial carcinoma in the bladder.");
+        rule.getNotes().add("Tumors may be any combination of:");
+        rule.getNotes().add("  - In situ urothelial carcinoma 8120/2 AND/OR");
+        rule.getNotes().add("  - Papillary urothelial carcinoma noninvasive 8130/2 (does not include micropapillary subtype)");
+        rule.getNotes().add("Timing is irrelevant. Tumors may be synchronous or non-synchronous.");
+        rule.getNotes().add("Abstract only one /2 urothelial bladder primary per the patient's lifetime.");
+        rule.getNotes().add("There are no /2 subtypes for urothelial carcinoma with the exception of papillary urothelial carcinoma.");
+        rule.getExamples().add(
+                "On 1/3/2018, the patient had a TURBT with a diagnosis of in situ urothelial carcinoma 8120/2. On 5/8/2019, pathology from TURBT is papillary urothelial carcinoma non-invasive 8130/2. This is a single primary; the papillary urothelial carcinoma is recorded as a recurrence for those registrars who collect recurrence data.");
         _rules.add(rule);
 
-        //Rule M9 Abstract multiple primaries when the patient has micropapillary urothelial carcinoma 8131/3 AND a urothelial carcinoma 8120/3 (including papillary 8130/3). Tumors may be in the same urinary site OR in any combination of urinary sites (C67._. C65.9, C66.9, C68_).
+        //Rule M9 Abstract multiple primaries when the patient has micropapillary urothelial carcinoma 8131/3 AND a urothelial carcinoma 8120 (including papillary 8130). Tumors may be in the same urinary site OR in any combination of urinary sites (C67._, C65.9, C66.9, C68._).
         rule = new MphRule(MphConstants.SOLID_TUMOR_2018_URINARY, "M9") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
@@ -128,10 +132,11 @@ public class Mp2018UrinarySitesGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are there micropapillary urothelial carcinoma 8131/3 of the bladder AND a urothelial carcinoma 8120/3 (including papillary 8130/3)?");
-        rule.setReason("Abstract multiple primaries when the patient has micropapillary urothelial carcinoma 8131/3 AND a urothelial carcinoma 8120/3 (including papillary 8130/3). Tumors may be in the same urinary site OR in any combination of urinary sites (C67._. C65.9, C66.9, C68_).");
+        rule.setQuestion("Does the patient have micropapillary urothelial carcinoma 8131/3 and urothelial carcinoma 8120 (including papillary 8130) in the same or different urinary sites?");
+        rule.setReason(
+                "Abstract multiple primaries when the patient has micropapillary urothelial carcinoma 8131/3 AND a urothelial carcinoma 8120 (including papillary 8130). Tumors may be in the same urinary site OR in any combination of urinary sites (C67._, C65.9, C66.9, C68._).");
         rule.getNotes().add(
-                "Micropapillary urothelial cell carcinoma is an extremely aggressive neoplasm. It is important to abstract a new primary to capture the incidence of micropapillary urothelial carcinoma. Micropapillary is excluded from the typical \"NOS and subtype/variant\" rule (same row in Table 2).");
+                "Micropapillary urothelial carcinoma is an extremely aggressive neoplasm. It is important to abstract a new primary to capture the incidence of micropapillary urothelial carcinoma. Micropapillary is excluded from the typical \"NOS and subtype/variant\" rule (same row in Table 2).");
         _rules.add(rule);
 
         // Rule M10 Abstract a single primary when the patient has multiple invasive urothelial cell carcinomas in the bladder. All tumors are either:
@@ -150,13 +155,15 @@ public class Mp2018UrinarySitesGroup extends MphGroup {
             }
         };
         rule.setQuestion("Are there multiple invasive urothelial cell carcinomas in the bladder?");
-        rule.setReason("Multiple invasive urothelial cell carcinomas in the bladder is a single primary.");
+        rule.setReason("Multiple invasive urothelial cell carcinomas in the bladder are a single primary.");
+        rule.getNotes().add("  - All tumors are multiple occurrences of urothelial or urothelial subtypes (with exception of micropapillary) OR");
+        rule.getNotes().add("  - All tumors are multiple occurrences of micropapillary");
         rule.getNotes().add("Timing is irrelevant. Tumors may be synchronous or non-synchronous.");
-        rule.getNotes().add("Abstract only one /3 invasive urothelial bladder primary AND only one micropapillary urothelial 8131/3 bladder primaryper the patient’s lifetime.");
-        rule.getNotes().add("An occurrence of micropapillary and an occurrence of urothelial carcinoma would be multiple primaries (see previous rules).");
+        rule.getNotes().add("Abstract only one /3 invasive urothelial bladder primary AND only one micropapillary urothelial 8131/3 bladder primary per the patient's lifetime.");
+        rule.getNotes().add("  - An occurrence of micropapillary and an occurrence of urothelial carcinoma would be multiple primaries (see previous rules).");
         _rules.add(rule);
 
-        // Rule M11 Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than three years after the original diagnosis or last recurrence.
+        // Rule M11 Abstract multiple primaries when the patient has a subsequent tumor diagnosed more than three years after the original diagnosis or the most recent recurrence.
         rule = new MphRule(MphConstants.SOLID_TUMOR_2018_URINARY, "M11") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
@@ -176,21 +183,17 @@ public class Mp2018UrinarySitesGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are there tumors diagnosed greater than three (3) years apart?");
-        rule.setReason("Tumors diagnosed greater than three (3) years apart are multiple primaries.");
-        rule.getNotes().add("This rule does not apply when both/all tumors are urothelial carcinoma of the bladder.");
-        rule.getNotes().add("Clinically disease-free means that there was no evidence of recurrence on follow-up.");
-        rule.getNotes().add("  - Scans are NED");
-        rule.getNotes().add("  - Urine cytology is NED");
-        rule.getNotes().add("  - Scopes are NED");
-        rule.getNotes().add("When there is a recurrence within three years of diagnosis, the \"clock\" starts over. The time interval is calculated from the date of last recurrence.");
-        rule.getNotes().add("When it is unknown/not documented whether the patient had a recurrence, default to date of diagnosis to compute the time interval.");
+        rule.setQuestion("Was a subsequent tumor diagnosed more than three years after the original diagnosis or the most recent recurrence?");
+        rule.setReason("Abstract multiple primaries when the patient has a subsequent tumor diagnosed more than three years after the original diagnosis or the most recent recurrence.");
+        rule.getNotes().add("This rule does not apply when both/all tumors are urothelial carcinoma of the bladder (all subtypes/variants of 8120 except for 8131).");
+        rule.getNotes().add("This rule only applies if the patient did not have persistent, progressive, or stable disease preceding the subsequent tumor.");
+        rule.getNotes().add("When there is no information available about disease progression, persistence, or recurrence, assume there is none and apply this rule.");
         rule.getNotes().add(
-                "The physician may state this is a recurrence, meaning the patient had a previous urinary site tumor and now has another urinary site tumor. Follow the rules; do not attempt to interpret the physician’s statement.");
+                "Start the time interval from the date of the most recent recurrence. If there was no recurrence, or it is unknown/not documented whether there was one, use the date of diagnosis.");
         rule.getExamples().add(
-                "Patient is diagnosed with multifocal/multicentric urothelial carcinomas in the ureter and renal pelvis in January 2018. Both the kidney and ureter are surgically removed. In June 2022 the patient presents with tumor in the contralateral ureter. The physician states this is a recurrence of the original urothelial carcinoma. Code a new primary for the 2022 ureter carcinoma.");
-        rule.setReason(
-                "Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than three years after the original diagnosis or last recurrence. This rule does not apply when both/all tumors are urothelial carcinoma of the bladder.");
+                "Patient is diagnosed with multifocal/multicentric urothelial carcinoma in the ureter and renal pelvis in January 2021. Both the kidney and ureter are surgically removed. In June 2025, the patient presents with tumor in the contralateral ureter. The managing PAPP states this is a recurrence of the original urothelial carcinoma. Abstract a new primary for the 2025 ureter carcinoma. This is an exception to Rule M3, so the case continues through the rules.");
+        rule.getExamples().add(
+                "Patient is diagnosed with invasive papillary urothelial carcinoma of the right ureter in 2022 and had no documented disease until 2026, when a bladder biopsy showed non-invasive papillary carcinoma. Abstract a new primary.");
         _rules.add(rule);
 
         // Rule M12 Abstract a single primary when there are urothelial carcinomas in multiple urinary organs.
@@ -207,14 +210,17 @@ public class Mp2018UrinarySitesGroup extends MphGroup {
             }
         };
         rule.setQuestion("Are there urothelial carcinomas in multiple urinary organs?");
-        rule.setReason("Urothelial carcinomas in multiple urinary organs is a single primary.");
-        rule.getNotes().add("This rule is ONLY for urothelial carcinoma 8120 and all subtypes/variants of urothelial carcinoma. This rule does not apply to any other carcinomas or sarcomas.");
-        rule.getNotes().add("The behavior is irrelevant.");
+        rule.setReason("Urothelial carcinomas in multiple urinary organs are a single primary.");
+        rule.getNotes().add("  - All tumors are urothelial or urothelial subtypes (with exception of micropapillary) OR");
+        rule.getNotes().add("  - All tumors are micropapillary");
+        rule.getNotes().add("This rule does not apply to any other carcinomas, melanomas, or sarcomas.");
+        rule.getNotes().add("This rule applies to multiple tumors that occur less than 3 years apart.");
+        rule.getNotes().add("Behavior is irrelevant.");
         rule.getNotes().add("This rule applies to multifocal/multicentric carcinoma which involves two or more of the following urinary sites:");
-        rule.getNotes().add(" - Renal pelvis");
-        rule.getNotes().add(" - Ureter");
-        rule.getNotes().add(" - Bladder");
-        rule.getNotes().add(" - Urethra");
+        rule.getNotes().add("  - Renal pelvis");
+        rule.getNotes().add("  - Bladder");
+        rule.getNotes().add("  - Ureter");
+        rule.getNotes().add("  - Urethra");
         _rules.add(rule);
 
         // Rule M13 Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 2 of Table 2 in the Site-group Instructions. Timing is irrelevant.
@@ -235,24 +241,33 @@ public class Mp2018UrinarySitesGroup extends MphGroup {
         };
         rule.setQuestion("Are separate/non-contiguous tumors two or more different subtypes/variants in Column 2, Table 2 in the Site-group Instructions?");
         rule.setReason("Separate/non-contiguous tumors that are two or more different subtypes/variants in Column 2, Table 2 in the Site-group Instructions, are multiple primaries.");
+        rule.getNotes().add("Timing is irrelevant.");
         rule.getNotes().add("The tumors may be subtypes/variants of the same or different NOS histologies.");
         rule.getNotes().add(
                 "  - Same NOS: Leiomyosarcoma 8890/3 and liposarcoma 8850/3 are both subtypes of sarcoma NOS 8800/3 but are distinctly different histologies. Abstract multiple primaries.");
         rule.getNotes().add(
-                "  -  Different NOS: Verrucous carcinoma 8051 is a subtype of squamous cell carcinoma NOS 8070; giant cell urothelial carcinoma 8031 is a subtype of urothelial carcinoma 8120. They are distinctly different histologies. Abstract multiple primaries.");
+                "  - Different NOS: Verrucous carcinoma 8051 is a subtype of squamous cell carcinoma NOS 8070; giant cell urothelial carcinoma 8031 is a subtype of urothelial carcinoma 8120. They are distinctly different histologies. Abstract multiple primaries.");
+        rule.getNotes().add("This rule does not apply to urothelial subtypes in the bladder (see previous rules).");
         _rules.add(rule);
 
         // Rule M14 Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Table 2 in the Site-group Instructions. Timing is irrelevant.
         rule = new MpRuleDifferentRowInTable(MphConstants.SOLID_TUMOR_2018_URINARY, "M14", MphConstants.URINARY_2018_TABLE2_ROWS);
         rule.setQuestion("Are separate/non-contiguous tumors on different rows in Table 2 in the Site-group Instructions?");
         rule.setReason("Separate/non-contiguous tumors that are on different rows in Table 2 in the Site-group Instructions, are multiple primaries.");
+        rule.getNotes().add("Timing is irrelevant.");
         rule.getNotes().add("Each row in the table is a distinctly different histology.");
+        rule.getNotes().add("  - Histologies can be in any column; however, the histologies must be on different rows.");
         rule.getExamples().add(
                 "Small cell neuroendocrine carcinoma 8041 and urothelial carcinoma 8120 are on different rows of Table 2. Abstract two primaries, one for the small cell neuroendocrine carcinoma and a second for the urothelial carcinoma.");
         _rules.add(rule);
 
         // M15- Tumors in sites with ICD-O-3 topography codes that are different at the second (C?xx) and/or third (Cx?x) character are multiple primaries.
         rule = new MpRulePrimarySite(MphConstants.SOLID_TUMOR_2018_URINARY, "M15");
+        rule.setQuestion("Do the ICD-O site codes differ at the second (CXxx) and/or third (CxXx) character?");
+        rule.setReason("Abstract multiple primaries when the ICD-O site code differs at the second (CXxx) and/or third (CxXx) character.");
+        rule.getNotes().add("Tumors with site codes that differ at the second and/or third character are in different primary sites.");
+        rule.getExamples().add("A breast tumor C50x and a bladder tumor C67x differ at the second and third characters (CXXx).");
+        rule.getExamples().add("A prostate tumor C61.9 and a bladder tumor C67x differ at the third character (CxXx).");
         _rules.add(rule);
 
         // Rule M16 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 2 in the Site-group Instructions.
@@ -261,42 +276,36 @@ public class Mp2018UrinarySitesGroup extends MphGroup {
         rule.setReason("Synchronous, separate/non-contiguous tumors that are on the same row in Table 2 in the Site-group Instructions are a single primary.");
         rule.getNotes().add("The same row means the tumors are:");
         rule.getNotes().add("  - The same histology (same four-digit ICD-O code) OR");
-        rule.getNotes().add("  - One is the preferred term (column 1) and the other is a synonym for the preferred term (column 2) OR");
-        rule.getNotes().add("  - A NOS (column 1/column 2) and the other is a subtype/variant of that NOS (column 3)");
-
-        _rules.add(rule);
-
-        // Rule M17 Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor AND tumors:
-        // - Occur in the same urinary site OR
-        // - The original tumors are multifocal/multicentric and occur in multiple urinary sites; subsequent tumor(s) are in at least one of the previously involved urinary sites
-        rule = new MpRuleInsituAfterInvasive(MphConstants.SOLID_TUMOR_2018_URINARY, "M17");
-        rule.setQuestion("Is there an in situ tumor following an invasive tumor?");
-        rule.setReason("An in situ tumor following an invasive tumor is a single primary.");
-        rule.getNotes().add("The rules are hierarchical. Only use this rule when previous rules do not apply.");
-        rule.getNotes().add("The tumors may be a NOS and a subtype/variant of that NOS. See Table 2 in the Site-group Instructions for listings of NOS and subtype/variants.");
-        rule.getNotes().add("Once the patient has an invasive tumor, the subsequent in situ is recorded as a recurrence for those registrars who collect recurrence data.");
-        _rules.add(rule);
-
-        // Rule M18 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor AND tumors:
-        // - Occur in the same urinary site OR
-        // - Original tumor is multifocal/multicentric and involves multiple urinary sites; the subsequent invasive tumor(s) occur in at least one of the previously involved urinary sites
-        rule = new MpRuleInvasiveAfterInsituLessThan60Days(MphConstants.SOLID_TUMOR_2018_URINARY, "M18");
+        rule.getNotes().add("  - One is the preferred term and the other is a synonym for the preferred term (indented under the preferred term) OR");
+        rule.getNotes().add("  - An NOS and the other is a subtype/variant of that NOS OR");
+        rule.getNotes().add("  - A subtype/variant with an indented subtype/variant");
         rule.getExamples().add(
-                "The first presentation was multifocal/multicentric in situ tumors in multiple urinary organs; the subsequent presentation was invasive tumor in at least one of the previously involved urinary organs.");
-        rule.getNotes().add("The rules are hierarchical. Only use this rule if none of the previous rules apply.");
-        rule.getNotes().add("The tumors may be an NOS and a subtype/variant of that NOS.");
+                "TURBT shows invasive papillary urothelial carcinoma 8130/3 and CIS/in situ urothelial carcinoma 8120/2. Abstract a single primary. Papillary urothelial carcinoma and urothelial carcinoma are on the same row in Table 2.");
+        _rules.add(rule);
+
+        // Rule M17 Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor AND tumors occur in the same urinary site.
+        rule = new MpRuleInsituAfterInvasive(MphConstants.SOLID_TUMOR_2018_URINARY, "M17");
+        rule.setQuestion("Was an in situ tumor diagnosed after an invasive tumor in the same urinary site?");
+        rule.setReason("Abstract a single primary (the invasive) when an in situ tumor is diagnosed after an invasive tumor AND tumors occur in the same urinary site.");
+        rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
+        rule.getNotes().add("The tumors may be an NOS and a subtype/variant of that NOS. See Table 2 in the Site-group Instructions for listings of NOS and subtype/variants.");
+        _rules.add(rule);
+
+        // Rule M18 Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor AND tumors occur in the same urinary site.
+        rule = new MpRuleInvasiveAfterInsituLessThan60Days(MphConstants.SOLID_TUMOR_2018_URINARY, "M18");
+        rule.setQuestion("Was an invasive tumor diagnosed less than or equal to 60 days after an in situ tumor in the same urinary site?");
+        rule.setReason(
+                "Abstract a single primary (the invasive) when an invasive tumor is diagnosed less than or equal to 60 days after an in situ tumor AND tumors occur in the same urinary site.");
+        rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
+        rule.getNotes().add("The tumors may be an NOS and a subtype/variant of that NOS. See Table 2 in the Site-group Instructions for listings of NOS and subtype/variants.");
         rule.getNotes().add("When the case has been abstracted, change behavior code on original abstract from /2 to /3. Do not change date of diagnosis.");
         rule.getNotes().add("If the case has already been submitted to the central registry, report all changes.");
-        rule.getNotes().add(
-                "The physician may stage both tumors because staging and determining multiple primaries are done for different reasons. Staging determines which treatment would be most effective. Determining multiple primaries is done to stabilize the data for the study of epidemiology (long-term studies done on incidence, mortality, and causation of a disease with the goal of reducing or eliminating that disease).");
-        rule.getNotes().add("See the COC and SEER manuals for instructions on coding other data items such as Date of Diagnosis, Accession Year and Sequence Number");
         _rules.add(rule);
 
         // Rule M19 Abstract a single primary when tumors do not meet any of the above criteria.
         rule = new MpRuleNoCriteriaSatisfied(MphConstants.SOLID_TUMOR_2018_URINARY, "M19");
-        rule.getNotes().add("Use this rule as a last resort.  Please confirm that you have not overlooked an applicable rule.");
-        rule.getExamples().add("TURB shows invasive urothelial carcinoma 8120/3 and CIS/in situ urothelial carcinoma 8120/2. Abstract a single primary.");
-
+        rule.setReason("Abstract a single primary when none of the previous rules apply.");
+        rule.getNotes().add("Use this rule as a last resort. Please confirm that you have not overlooked an applicable rule.");
         _rules.add(rule);
     }
 

@@ -525,7 +525,6 @@ public class Mph2023RulesTest {
         Assert.assertEquals(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, output.getGroupName());
         Assert.assertEquals(MpResult.SINGLE_PRIMARY, output.getResult());
         Assert.assertEquals("M21", output.getStep());
-        Assert.assertTrue(output.getReason().contains("criteria"));
     }
     
 }

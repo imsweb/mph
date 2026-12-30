@@ -37,8 +37,10 @@ public class Mp2021CutaneousMelanomaGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are there melanomas in sites with ICD-O-3 topography codes that are different at the second (C?xx) , third (Cx?x) and/or fourth (C44?) character?");
-        rule.setReason("Melanomas in sites with ICD-O-3 topography codes that are different at the second (C?xx), third (Cx?x) or fourth (C44?) character are multiple primaries.");
+        rule.setQuestion("Are there separate, non-contiguous melanomas in sites with ICD-O site codes that differ at the second (CXxx), third (CxXx) or fourth (C44X) character?");
+        rule.setReason(
+                "Abstract multiple primaries when there are separate, non-contiguous melanomas in sites with ICD-O site codes that differ at the second (CXxx), third (CxXx) or fourth (C44X) character.");
+        rule.getNotes().add("This applies to a melanoma of unknown primary and a known cutaneous melanoma primary");
         _rules.add(rule);
 
         //M5- Abstract multiple primaries when there are separate, non-contiguous melanomas with different lateralities.
@@ -63,10 +65,10 @@ public class Mp2021CutaneousMelanomaGroup extends MphGroup {
         };
         rule.setQuestion("Do the melanomas have different lateralities?");
         rule.setReason("Abstract multiple primaries when there are separate, non-contiguous melanomas with different lateralities.");
-        rule.getExamples().add("A midline melanoma is a different laterality than right or left.");
-        rule.getExamples().add("If the laterality of one or both melanomas is unknown, then continue through the rules");
-        rule.getExamples().add("If one or more of the sites is not in the required laterality table, then continue through the rules. See Table 1.");
-        rule.getExamples().add("Melanoma of the right side of the chest and a melanoma at midline of the chest are different laterality, multiple primaries.");
+        rule.getNotes().add("A midline melanoma is a different laterality than right or left.");
+        rule.getNotes().add("If the laterality of one or both melanomas is unknown, then continue through the rules.");
+        rule.getNotes().add("If one or more of the sites does not require laterality to be coded (laterality required = no in Table 1), then continue through the rules.");
+        rule.getExamples().add("Melanoma of the right side of the chest and melanoma at midline of the chest are different lateralities and are multiple primaries.");
         rule.getExamples().add("A melanoma of the right side of the chest and a melanoma of the left side of the chest are multiple primaries.");
         _rules.add(rule);
 
@@ -87,12 +89,13 @@ public class Mp2021CutaneousMelanomaGroup extends MphGroup {
             }
 
         };
-        rule.setQuestion("Are separate/non-contiguous tumors different subtypes/variants in Column 3, Table 2?");
+        rule.setQuestion("Are separate/non-contiguous tumors two or more different subtypes/variants in Column 2, Table 2 in the Site-group Instructions?");
         rule.setReason("Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 2, Table 2 in the Site-group Instructions.");
-        rule.getExamples().add("Epithelioid cell melanoma 8771/3 and nodular melanoma 8721/3 are both subtypes/variants of melanoma, NOS 8720/3");
+        rule.getNotes().add("Timing is irrelevant.");
+        rule.getExamples().add("Epithelioid cell melanoma 8771/3 and nodular melanoma 8721/3 are both subtypes/variants of melanoma NOS 8720/3.");
         _rules.add(rule);
 
-        //M7- Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 2 in the Site-group Instructions. Tumors must have same site and same laterality.
+        //M7- Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 2 in the Site-group Instructions. Tumors must have the same site code.
         rule = new MphRule(MphConstants.SOLID_TUMOR_2021_CUTANEOUS_MELANOMA, "M7") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
@@ -135,12 +138,20 @@ public class Mp2021CutaneousMelanomaGroup extends MphGroup {
             }
 
         };
-        rule.setQuestion("Are tumors synchronous, on the same row in Table 2 and have same site and laterality?");
+        rule.setQuestion("Are synchronous, separate/non-contiguous tumors on the same row in Table 2 in the Site-group Instructions and do they have the same site code?");
         rule.setReason(
-                "Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 2 in the Site-group Instructions. And they have same site and laterality.");
+                "Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 2 in the Site-group Instructions. Tumors must have the same site code.");
+        rule.getNotes().add("The same row means the tumors are:");
+        rule.getNotes().add("  - The same histology (same four-digit ICD-O code) OR");
+        rule.getNotes().add("  - One is the preferred term and the other is a synonym for the preferred term OR");
+        rule.getNotes().add("  - An NOS and the other is a subtype/variant of that NOS");
+        rule.getExamples().add(
+                "Both lesions are located on the right side of the body and sites are chest C445 and back C445. Histology for the chest lesion is melanoma, NOS (8720/3) and the back lesion is nodular melanoma (8721/3). Abstract a single primary.");
+        rule.getExamples().add(
+                "Both lesions are located on the left leg. One lesion is spindle cell melanoma (8772/3) located on the front of the left hip C447. The other lesion is spindle cell melanoma (8772/3) located on the front of the left thigh C447. Abstract a single primary.");
         _rules.add(rule);
 
-        //M8- Melanomas diagnosed more than 60 days apart are multiple primaries. 
+        //M8- Melanomas diagnosed more than 60 days apart are multiple primaries.
         rule = new MphRule(MphConstants.SOLID_TUMOR_2021_CUTANEOUS_MELANOMA, "M8") {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
@@ -157,14 +168,15 @@ public class Mp2021CutaneousMelanomaGroup extends MphGroup {
         };
         rule.setQuestion("Are there melanomas diagnosed more than 60 days apart?");
         rule.setReason("Melanomas diagnosed more than 60 days apart are multiple primaries.");
+        rule.getExamples().add("An in situ melanoma that occurs more than 60 days after an invasive melanoma is a new primary.");
+        rule.getExamples().add("An invasive melanoma that occurs more than 60 days after an in situ melanoma is a new primary.");
+        rule.getExamples().add("An in situ melanoma that occurs more than 60 days after an in situ melanoma is a new primary.");
         _rules.add(rule);
 
         //M9- Melanomas that do not meet any of the above criteria are abstracted as a single primary.
         rule = new MpRuleNoCriteriaSatisfied(MphConstants.SOLID_TUMOR_2021_CUTANEOUS_MELANOMA, "M9");
-        rule.setReason("Melanomas that do not meet any of the above criteria are abstracted as a single primary.");
-        rule.getNotes().add("Use the data item \"Multiplicity Counter\" to record the number of melanomas abstracted as a single primary.");
-        rule.getNotes().add("When an invasive melanoma follows an in situ melanoma within 60 days, abstract as a single primary.");
-        rule.getNotes().add("All cases covered by this rule are the same site and histology.");
+        rule.setReason("Abstract a single primary when none of the previous rules apply.");
+        rule.getNotes().add("Use this rule as a last resort. Please confirm that you have not overlooked an applicable rule.");
         _rules.add(rule);
     }
 }

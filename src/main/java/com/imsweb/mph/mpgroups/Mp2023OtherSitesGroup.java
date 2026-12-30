@@ -51,11 +51,10 @@ public class Mp2023OtherSitesGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Is the diagnosis acinar adenocarcinoma of the prostate?");
-        rule.setReason("Adenocarcinoma of the prostate is always a single primary.");
-        rule.getNotes().add("Report only one acinar/adenocarcinoma of the prostate per patient lifetime.");
+        rule.setQuestion("Is the diagnosis acinar adenocarcinoma of the prostate (8140/3) or a subtype variant listed in Table 3?");
+        rule.setReason("Acinar adenocarcinoma (8140) of the prostate is always a single primary.");
+        rule.getNotes().add("Report only one adenocarcinoma of the prostate per patient lifetime.");
         rule.getNotes().add("95% of prostate malignancies are the common (acinar) adenocarcinoma histology (8140/3).");
-        rule.getNotes().add("If the patient has a previous acinar adenocarcinoma of the prostate in the database and is diagnosed with adenocarcinoma in 2023, it is a single primary.");
         rule.getNotes().add("The rule applies to multiple occurrences of acinar adenocarcinoma of prostate and/or subtype variants of acinar adenocarcinoma of prostate listed in Table 3.");
         _rules.add(rule);
 
@@ -76,7 +75,7 @@ public class Mp2023OtherSitesGroup extends MphGroup {
             @Override
             public TempRuleResult apply(MphInput i1, MphInput i2, RuleExecutionContext context) {
                 TempRuleResult result = new TempRuleResult();
-                String acinarCode = "8140/3";
+                List<String> acinarCodes =  Arrays.asList("8140/3", "8572/3", "8500/2", "8500/3", "8201/3", "8260/3", "8230/3", "8480/3", "8490/3");
                 List<String> otherCodes = Arrays.asList("8574/3", "8560/3", "8041/3", "8070/3");
 
                 String icd1 = i1.getIcdCode();
@@ -84,11 +83,11 @@ public class Mp2023OtherSitesGroup extends MphGroup {
 
                 if (MphConstants.PROSTATE.equals(i1.getPrimarySite())
                         && MphConstants.PROSTATE.equals(i2.getPrimarySite())
-                        && GroupUtility.differentCategory(icd1, icd2, Collections.singletonList(acinarCode), otherCodes)) {
+                        && GroupUtility.differentCategory(icd1, icd2, acinarCodes, otherCodes)) {
                     int laterDx = GroupUtility.compareDxDate(i1, i2);
                     boolean acinarDiagnosedFirst =
-                            (acinarCode.equals(icd1) && laterDx == MphConstants.COMPARE_DX_SECOND_LATEST)
-                                    || (acinarCode.equals(icd2) && laterDx == MphConstants.COMPARE_DX_FIRST_LATEST);
+                            (acinarCodes.contains(icd1) && laterDx == MphConstants.COMPARE_DX_SECOND_LATEST)
+                                    || (acinarCodes.contains(icd2) && laterDx == MphConstants.COMPARE_DX_FIRST_LATEST);
 
                     if (acinarDiagnosedFirst || laterDx == MphConstants.COMPARE_DX_UNKNOWN) {
                         result.setMessage("Treatment information is unavailable to evaluate rule " + this.getStep() + ".");
@@ -99,29 +98,32 @@ public class Mp2023OtherSitesGroup extends MphGroup {
                 return result;
             }
         };
-
-        rule.setQuestion(
-                "Was the patient's prostate acinar adenocarcinoma (8140/3) treated with radiation and/or "
-                        + "androgen deprivation therapy before a subsequent diagnosis in the prostate of adenocarcinoma "
-                        + "with neuroendocrine differentiation (8574/3), adenosquamous carcinoma (8560/3), "
-                        + "small cell carcinoma (8041/3), or squamous cell carcinoma (8070/3)?");
-        rule.setReason(
-                "Abstract a single primary when one of the listed carcinomas is diagnosed in the prostate "
-                        + "after treatment of the prior prostate acinar adenocarcinoma with radiation and/or "
-                        + "androgen deprivation therapy.");
-        rule.getNotes().add("These tumors are considered treatment-related.");
+        rule.setQuestion("Was a previous diagnosis of acinar adenocarcinoma (or a subtype variant of 8140/3) of the prostate treated with radiation and/or androgen deprivation therapy (ADT) before a subsequent diagnosis in the prostate of any of the following?\n" +
+                "  - Adenocarcinoma with neuroendocrine differentiation (8574/3)\n" +
+                "  - Adenosquamous carcinoma (8560/3)\n" +
+                "  - Small cell carcinoma (8041/3)\n" +
+                "  - Squamous cell carcinoma (8070/3)");
+        rule.setReason("Abstract a single primary when a patient with a previous diagnosis of acinar adenocarcinoma (or a subtype variant of 8140/3) of the prostate that was treated with radiation and/or androgen deprivation therapy (ADT, a form of hormonal therapy) has a subsequent diagnosis within the prostate of:\n" +
+                "  - Adenocarcinoma with neuroendocrine differentiation (8574/3)\n" +
+                "  - Adenosquamous carcinoma (8560/3)\n" +
+                "  - Small cell carcinoma (8041/3)\n" +
+                "  - Squamous cell carcinoma (8070/3)");
+        rule.getNotes().add("Per consultation with a male genital and urinary subject matter expert pathologist, these tumors should be considered treatment-related and not a new primary.");
         rule.getNotes().add("Do not update the histology.");
-        rule.getExamples().add("Patient diagnosed with prostate adenocarcinoma in 2020 and was treated with radiation and hormone therapy. No \n"
-                + "documented disease on follow-up. In 2026, patient underwent prostatectomy which showed small cell carcinoma. This \n"
-                + "is a single primary (recurrence); do not update the histology.");
+        rule.getExamples().add(
+                "Patient diagnosed with prostate adenocarcinoma in 2020 and was treated with radiation and hormone therapy. No documented disease on follow-up. In 2026, patient underwent prostatectomy which showed small cell carcinoma. This is a single primary (recurrence); do not update the histology.");
         _rules.add(rule);
 
         //M6- Retinoblastoma is always a single primary (unilateral or bilateral). (9510, 9511, 9512, 9513)
         rule = new MpRuleRetinoblastoma(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M6");
+        rule.setQuestion("Is the diagnosis unilateral or bilateral retinoblastoma?");
+        rule.setReason("Retinoblastoma is always a single primary (unilateral or bilateral).");
         _rules.add(rule);
 
         //M7- Kaposi sarcoma (any site or sites) is always a single primary.
         rule = new MpRuleKaposiSarcoma(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M7");
+        rule.setQuestion("Is the diagnosis Kaposi sarcoma of any site or sites?");
+        rule.setReason("Kaposi sarcoma (of any site(s)) is always a single primary.");
         _rules.add(rule);
 
         //M8- Abstract multiple primaries when separate/non-contiguous tumors are anaplastic carcinoma and any other histologies in the thyroid.
@@ -139,8 +141,9 @@ public class Mp2023OtherSitesGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are separate/non-contigous tumors anaplastic carcinoma and any other histologies in the thyroid?");
+        rule.setQuestion("Are separate/non-contiguous tumors anaplastic carcinoma and any other histologies in the thyroid?");
         rule.setReason("Abstract multiple primaries when separate/non-contiguous tumors are anaplastic carcinoma and any other histologies in the thyroid.");
+        rule.getNotes().add("This rule does not apply to multiple tumors that are anaplastic carcinoma and undifferentiated carcinoma.");
         _rules.add(rule);
 
         //M9- Bilateral epithelial tumors (8000-8799) of the ovary within 60 days are a single primary. Ovary = C569
@@ -194,6 +197,11 @@ public class Mp2023OtherSitesGroup extends MphGroup {
         };
         rule.setQuestion("Are there bilateral epithelial tumors (8000-8799) of the ovary within 60 days of diagnosis?");
         rule.setReason("Bilateral epithelial tumors (8000-8799) of the ovary within 60 days are a single primary.");
+        rule.getNotes().add("Tumors must be same histology or be an NOS and subtype/variant (are on the same row in Table 13).");
+        rule.getNotes().add("Same row means the tumors are:");
+        rule.getNotes().add("  - The same histology (same four-digit ICD-O code) OR");
+        rule.getNotes().add("  - One is the preferred term and the other is a synonym for the preferred term (indented under the preferred term) OR");
+        rule.getNotes().add("  - An NOS and the other is a subtype/variant of that NOS");
         _rules.add(rule);
 
         // M10 - Tumors on both sides (right and left) of a site listed in Table 1 are multiple primaries.
@@ -219,7 +227,6 @@ public class Mp2023OtherSitesGroup extends MphGroup {
         };
         rule.setQuestion("Are there tumors in both the left and right sides of a paired site (Table 1)?");
         rule.setReason("Tumors on both sides (right and left) of a site listed in Table 1 are multiple primaries.");
-        rule.getNotes().add("Table 1 – Paired Organs and Sites with Laterality.");
         _rules.add(rule);
 
         //M11 - Adenocarcinoma in adenomatous polyposis coli (familial polyposis) with one or more in situ or malignant polyps is a single primary.
@@ -237,19 +244,26 @@ public class Mp2023OtherSitesGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Is the diagnosis adenocarcinoma in adenomatous polyposis coli (familialpolyposis ) with one or more malignant polyps?");
+        rule.setQuestion("Is the diagnosis adenocarcinoma in adenomatous polyposis coli (familial polyposis) with one or more in situ or malignant polyps?");
         rule.setReason("Adenocarcinoma in adenomatous polyposis coli (familial polyposis) with one or more in situ or malignant polyps is a single primary.");
-        rule.getNotes().add("Tumors may be present in a single or multiple segments of small bowel, colon, rectosigmoid, rectum. ");
+        rule.getNotes().add("Tumors may be present in a single or multiple segments of small bowel, colon, rectosigmoid, rectum.");
         _rules.add(rule);
 
-        //M12 - Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than one year after the original diagnosis or recurrence.
+        //M12 - Abstract multiple primaries when the patient has a subsequent tumor diagnosed more than one year after the original diagnosis or the most recent recurrence.
         rule = new MpRuleYearsApart(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M12", 1);
-        rule.setQuestion("Are there tumors diagnosed more than one (1) year apart?");
-        rule.setReason("Abstract multiple primaries when the patient has a subsequent tumor after being clinically disease-free for greater than one year after the original diagnosis or recurrence.");
+        rule.setQuestion("Was a subsequent tumor diagnosed more than one year after the original diagnosis or the most recent recurrence?");
+        rule.setReason("Abstract multiple primaries when the patient has a subsequent tumor diagnosed more than one year after the original diagnosis or the most recent recurrence.");
+        rule.getNotes().add("This rule only applies if the patient did not have persistent, progressive, or stable disease preceding the subsequent tumor.");
+        rule.getNotes().add("When there is no information available about disease progression, persistence, or recurrence, assume there is none and apply this rule.");
+        rule.getNotes().add(
+                "Start the time interval from the date of the most recent recurrence. If there was no recurrence, or it is unknown/not documented whether there was one, use the date of diagnosis.");
+        rule.getNotes().add("Exception: A subsequent/new tumor in the thyroid bed following a total thyroidectomy is recurrence and not a new primary regardless of timing.");
         _rules.add(rule);
 
         //M13 - Tumors in sites with ICD-O-3 topography codes that are different at the second (C?xx) and/or third (Cx?x) character are multiple primaries.
         rule = new MpRulePrimarySite(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M13");
+        rule.setQuestion("Do the ICD-O-3 topography codes differ at the second (CXxx) and/or third (CxXx) character?");
+        rule.setReason("Tumors with ICD-O-3 topography codes that are different at the second (CXxx) and/or third characters (CxXx) are multiple primaries.");
         rule.getExamples().add("A tumor in the penis C609 and a tumor in the rectum C209 have different second characters in their ICD-O-3 topography codes, so they are multiple primaries.");
         rule.getExamples().add("A tumor in the cervix C539 and a tumor in the vulva C519 have different third characters in their ICD-O-3 topography codes, so they are multiple primaries.");
         _rules.add(rule);
@@ -266,16 +280,16 @@ public class Mp2023OtherSitesGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are there tumors in sites with ICD-O-3 topography codes that differ at only the fourth character (Cxx?) and are in any one of the following primary sites:\n" +
-                "Anus and anal canal (C21_)\n" +
-                "Bones, joints, and articular cartilage (C40_- C41_)\n" +
-                "Connective subcutaneous and other soft tissues (C49_)\n" +
-                "Skin (C44_)");
-        rule.setReason("Tumors with ICD-O-3 topography codes that differ only at the fourth character (Cxx?) and are in any one of the following primary sites are multiple primaries.\n" +
-                "Anus and anal canal (C21_)\n" +
-                "Bones, joints, and articular cartilage (C40_- C41_)\n" +
-                "Connective subcutaneous and other soft tissues (C49_)\n" +
-                "Skin (C44_)");
+        rule.setQuestion("Do the ICD-O-3 topography codes differ only at the fourth character (CxxX) within any one of the following primary sites?\n" +
+                "  - Anus and anal canal (C21_)\n" +
+                "  - Bone, joints, and articular cartilage (C40_ to C41_)\n" +
+                "  - Connective, subcutaneous and other soft tissues (C49_)\n" +
+                "  - Skin (C44_)");
+        rule.setReason("Tumors with ICD-O-3 topography codes that differ only at the fourth character (CxxX) and are in any one of the following primary sites are multiple primaries.\n" +
+                "  - Anus and anal canal (C21_)\n" +
+                "  - Bone, joints, and articular cartilage (C40_ to C41_)\n" +
+                "  - Connective, subcutaneous and other soft tissues (C49_)\n" +
+                "  - Skin (C44_)");
         _rules.add(rule);
 
         //M15 - A de novo (frank) in situ or malignant adenocarcinoma and an in situ or malignant tumor in a polyp are a single primary.
@@ -332,8 +346,13 @@ public class Mp2023OtherSitesGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are tumors different subtypes/variants in Column 2, Table 3-23?");
-        rule.setReason("Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 2, Table 3-23.");
+        rule.setQuestion("Are separate/non-contiguous tumors two or more different subtypes/variants in Column 2, Tables 3-23 in the Site-group Instructions?");
+        rule.setReason("Abstract multiple primaries when separate/non-contiguous tumors are two or more different subtypes/variants in Column 2, Tables 3-23 in the Site-group Instructions.");
+        rule.getNotes().add("The tumors may be subtypes/variants of the same or different NOS histologies:");
+        rule.getNotes().add(
+                "  - Same NOS: Micropapillary carcinoma of stomach 8265/3 and mucinous adenocarcinoma of stomach 8480/3 are both subtypes of adenocarcinoma NOS of stomach but are distinctly different histologies. Abstract multiple primaries.");
+        rule.getNotes().add(
+                "  - Different NOS: Myxofibrosarcoma 8811/3 is a subtype/variant of fibrosarcoma NOS 8810/3; myxoid liposarcoma 8852/3 is a subtype of liposarcoma NOS 8850/3. They are distinctly different histologies. Abstract multiple primaries.");
         _rules.add(rule);
 
         //M18 Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 3-23.
@@ -363,10 +382,14 @@ public class Mp2023OtherSitesGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are tumors on the same row in Table 3-23?");
-        rule.setReason("Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Table 3-23.");
-        rule.getNotes().add("The same histology (same four-digit ICD-O code) OR One is the preferred term (column 1) and the other is a synonym for the preferred term ((indented under the preferred term in column 1) OR"
-                + "A NOS (column 1) and the other is a subtype/variant of that NOS (column 2) ");
+        rule.setQuestion("Are synchronous, separate/non-contiguous tumors on the same row in Tables 3-23 in the Site-group Instructions?");
+        rule.setReason("Abstract a single primary when synchronous, separate/non-contiguous tumors are on the same row in Tables 3-23 in the Site-group Instructions.");
+        rule.getNotes().add("The same row means the tumors are:");
+        rule.getNotes().add("  - The same histology (same four-digit ICD-O code; see exception) OR");
+        rule.getNotes().add(
+                "    - EXCEPTION: Invasive encapsulated follicular variant of papillary thyroid carcinoma and Infiltrative follicular variant of papillary thyroid carcinoma share a histology code (8340) but are distinctly different entities. They are on separate rows of the table. Continue through the rules.");
+        rule.getNotes().add("  - One is the preferred term and the other is a synonym for the preferred term (indented under the preferred term) OR");
+        rule.getNotes().add("  - An NOS and the other is a subtype/variant of that NOS");
         _rules.add(rule);
 
         //M19 - Abstract multiple primaries when separate/non-contiguous tumors are on multiple rows in Table 2-23.
@@ -406,21 +429,28 @@ public class Mp2023OtherSitesGroup extends MphGroup {
                 return result;
             }
         };
-        rule.setQuestion("Are tumors on multiple rows in Table 2-23?");
-        rule.setReason("Abstract multiple primaries when separate/non-contiguous tumors are on multiple rows in Table 2-23.");
+        rule.setQuestion("Are separate/non-contiguous tumors on different rows in Tables 2-23 in the Site-group Instructions?");
+        rule.setReason("Abstract multiple primaries when separate/non-contiguous tumors are on different rows in Tables 2-23 in the Site-group Instructions.");
+        rule.getNotes().add("Timing is irrelevant.");
+        rule.getNotes().add("Each row in the table is a distinctly different histology.");
+        rule.getNotes().add("  - Histologies can be in any column; however, the histologies must be on different rows.");
+        rule.getNotes().add(
+                "Abstract multiple primaries when separate tumors are Invasive encapsulated follicular variant of papillary thyroid carcinoma (IEFVPTC) and Infiltrative follicular variant of papillary thyroid carcinoma (both coded 8340). They are on different rows of Table 12.");
         _rules.add(rule);
 
         //M20 - An invasive tumor following an in situ tumor more than 60 days after diagnosis is a multiple primary.
         rule = new MpRuleInvasiveAfterInsituGreaterThan60Days(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M20");
-        rule.getNotes().add("This rule applies to multiple tumors, one in situ and a separate malignant tumor.");
-        rule.getNotes().add("The purpose of this rule is to ensure that the case is counted as an incident (invasive) case when incidence data are analyzed.");
-        rule.getNotes().add("Abstract as multiple primaries even if the medical record/physician states it is recurrence or progression of disease.");
+        rule.setQuestion("Was an invasive tumor diagnosed more than 60 days after an in situ tumor?");
+        rule.setReason("Abstract multiple primaries when an invasive tumor occurs more than 60 days after an in situ tumor.");
+        rule.getNotes().add("The rules are hierarchical. Only use this rule when none of the previous rules apply.");
+        rule.getNotes().add("Abstract both the invasive and in situ tumors.");
         _rules.add(rule);
 
         //M21- Tumors that do not meet any of the criteria are abstracted as a single primary.
         rule = new MpRuleNoCriteriaSatisfied(MphConstants.SOLID_TUMOR_2023_OTHER_SITES, "M21");
-        rule.getNotes().add("Use this rule as a last resort. Confirm that you have not overlooked an applicable rule.");
-        rule.getNotes().add("When an invasive tumor follows an in situ tumor within 60 days, abstract as a single primary.");
+        rule.setReason("Abstract a single primary when none of the previous rules apply.");
+        rule.getNotes().add("Use this rule as a last resort. Please confirm that you have not overlooked an applicable rule.");
+        rule.getNotes().add("When an invasive tumor follows an in situ tumor within 60 days, abstract a single primary.");
         _rules.add(rule);
     }
 
